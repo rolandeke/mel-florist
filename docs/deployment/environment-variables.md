@@ -2,7 +2,7 @@
 
 The validated list is [`src/config/env.ts`](../../src/config/env.ts). Values are parsed once with
 Zod (`parseEnv`); empty strings count as unset. A template with placeholders is in
-[`.env.example`](../../.env.example). **No `.env` file is needed for the demo.**
+[`.env.example`](../../.env.example); live set-up is in [going-live.md](going-live.md). **No `.env` file is needed for the demo.**
 
 Rules:
 
@@ -24,28 +24,28 @@ Rules:
 | `SESSION_SECRET`                       | demo fallback           |     ✓ (≥ 32 chars)      |   ✓    | Signs session cookies. A local demo falls back to a fixed, non-secret value; a hosted demo must set it                |
 | `NEXT_PUBLIC_SUPABASE_URL`             | —                       |            ✓            |        | Supabase project URL (Auth endpoint)                                                                                  |
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | —                       |            ✓            |        | Supabase publishable key                                                                                              |
-| `SUPABASE_SECRET_KEY`                  | —                       |            ✓            |   ✓    | Required by the start-up check; not yet used by any code                                                              |
-| `SUPABASE_STORAGE_BUCKET`              | —                       |            ✓            |        | Required by the start-up check; not yet used by any code                                                              |
+| `SUPABASE_SECRET_KEY`                  | —                       |                         |   ✓    | Used only by `pnpm live:staff` on a trusted computer (`.env.live`); not needed by the site                            |
+| `SUPABASE_STORAGE_BUCKET`              | —                       |                         |        | Not used (private images are stored in the database)                                                                  |
 | `MONIME_API_BASE_URL`                  | `https://api.monime.io` |                         |        | Monime API base URL                                                                                                   |
 | `MONIME_ACCESS_TOKEN`                  | —                       |            ✓            |   ✓    | Monime bearer token                                                                                                   |
 | `MONIME_SPACE_ID`                      | —                       |            ✓            |        | Monime space identifier                                                                                               |
 | `MONIME_WEBHOOK_SECRET`                | —                       |            ✓            |   ✓    | Verifies webhook signatures                                                                                           |
-| `ENABLE_LIVE_PAYMENTS`                 | `false`                 | `true` to take payments |        | Must stay `false` until live payments are explicitly authorised                                                       |
+| `ENABLE_LIVE_PAYMENTS`                 | `false`                 | `true` to take payments |        | Online payment stays closed (customers are sent to WhatsApp) until `true`. Set only when real payments are authorised |
 
 Booleans are `true` only for the exact string `true`.
 
 ## Start-up rules
 
-| Situation                                                        | Result                                                          |
-| ---------------------------------------------------------------- | --------------------------------------------------------------- |
-| `APP_MODE=live` with any "required in live" variable missing     | Refuses to start, naming the missing variables                  |
-| `APP_MODE=live` with `PAYMENT_MODE` other than `monime`          | Refuses to start                                                |
-| `APP_MODE=live` with `SESSION_SECRET` shorter than 32 characters | Refuses to start                                                |
-| `APP_MODE=demo` with `PAYMENT_MODE=monime` and live payments off | Refuses to start                                                |
-| `PAYMENT_MODE=monime` with `ENABLE_LIVE_PAYMENTS` not `true`     | Payment provider refuses to initialise; the webhook returns 404 |
+| Situation                                                        | Result                                                                            |
+| ---------------------------------------------------------------- | --------------------------------------------------------------------------------- |
+| `APP_MODE=live` with any "required in live" variable missing     | Refuses to start, naming the missing variables                                    |
+| `APP_MODE=live` with `PAYMENT_MODE` other than `monime`          | Refuses to start                                                                  |
+| `APP_MODE=live` with `SESSION_SECRET` shorter than 32 characters | Refuses to start                                                                  |
+| `APP_MODE=demo` with `PAYMENT_MODE=monime` and live payments off | Refuses to start                                                                  |
+| `PAYMENT_MODE=monime` with `ENABLE_LIVE_PAYMENTS` not `true`     | Checkout asks customers to finish on WhatsApp; the provider refuses to initialise |
 
-Note that live mode requires the Monime variables to start, but payments cannot actually be taken
-unless `ENABLE_LIVE_PAYMENTS=true` as well.
+Live mode requires the Monime variables to start, but online payment stays closed until
+`ENABLE_LIVE_PAYMENTS=true`: customers can place orders and are asked to finish on WhatsApp.
 
 ## Read directly, outside the validated list
 

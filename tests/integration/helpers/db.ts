@@ -22,10 +22,12 @@ interface Holder {
 
 /**
  * Gives the test file its own in-memory Postgres (PGlite) with the real
- * migrations and the real demonstration seed, and installs it as the handle
+ * migrations and the real demonstration seed (or the given one), and installs it as the handle
  * `getDb()` returns. Nothing is written to disk and `.data/pglite` is never opened.
  */
-export function installTestDatabase(): { db: () => Database } {
+export function installTestDatabase(
+  seed: (db: Database, now: Date) => Promise<void> = resetAndSeed,
+): { db: () => Database } {
   let db: Database | undefined;
   let client: PGlite | undefined;
 
@@ -34,7 +36,7 @@ export function installTestDatabase(): { db: () => Database } {
     client = new PGlite();
     db = drizzle(client, { schema });
     await migrate(db, { migrationsFolder: MIGRATIONS_DIR });
-    await resetAndSeed(db, NOW);
+    await seed(db, NOW);
     // `@/db/client` created this holder when it was imported above; getDb() reads from it.
     const holder = (globalThis as unknown as { __melsDb: Holder }).__melsDb;
     holder.promise = Promise.resolve(db);

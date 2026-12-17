@@ -56,16 +56,15 @@ Consequences and gaps:
 - No password reset, email verification, invitation, multi-factor or sign-out-everywhere flow.
 - Deactivating a user (`users.active = false`) takes effect immediately; disabling them in
   Supabase alone does not end an existing application session.
-- `SUPABASE_SECRET_KEY` is required by the live start-up check but **not used by any code** yet.
+- `SUPABASE_SECRET_KEY` is used only by `pnpm live:staff` (run locally with `.env.live`) to find a sign-in by email; the site does not need it.
 - The request and response shapes were written from general knowledge of the Supabase Auth API
   and have not been checked against a project.
 
 ## Storage
 
-Not implemented. `src/lib/uploads/index.ts` writes to `.data/uploads` on local disk, which does
-not survive on ephemeral or multi-instance hosting. `SUPABASE_STORAGE_BUCKET` is required by the
-live start-up check but unused. A private bucket with server-side access (never public URLs for
-customer photographs) is needed before go-live.
+Supabase Storage is not used. Private images (customer reference photos, completed-bouquet photos)
+are stored in the database's `private_images` table and served only through access-checked routes.
+Product photographs are prepared into `public/images` with `pnpm images:prepare` and deployed.
 
 ## Environment variables
 
@@ -74,8 +73,8 @@ customer photographs) is needed before go-live.
 | `DATABASE_URL`                         | Postgres connection      |   ✓    |
 | `NEXT_PUBLIC_SUPABASE_URL`             | Auth endpoint            |        |
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | `apikey` header for Auth |        |
-| `SUPABASE_SECRET_KEY`                  | Reserved (unused)        |   ✓    |
-| `SUPABASE_STORAGE_BUCKET`              | Reserved (unused)        |        |
+| `SUPABASE_SECRET_KEY`                  | `pnpm live:staff` only   |   ✓    |
+| `SUPABASE_STORAGE_BUCKET`              | Not used                 |        |
 
 See [environment variables](../deployment/environment-variables.md).
 

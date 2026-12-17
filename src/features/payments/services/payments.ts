@@ -20,7 +20,7 @@ import {
 import { applyTransition } from "@/features/orders/services/transitions";
 import { decidePaymentEvent, type ProviderEvent } from "@/features/payments/domain/process-event";
 import { formatMoney, type Money } from "@/lib/money";
-import { getPaymentProvider } from "@/lib/payments";
+import { getPaymentProvider, onlinePaymentsOpen } from "@/lib/payments";
 
 const CLOSED: OrderStatus[] = ["CANCELLED", "DECLINED", "EXPIRED", "COMPLETED"];
 
@@ -50,6 +50,10 @@ export async function startPayment(
   orderId: string,
   requestedAmount: unknown,
 ): Promise<{ redirectUrl: string; attemptReference: string }> {
+  if (!onlinePaymentsOpen())
+    throw new PaymentError(
+      "Online payment is not open yet. Please message us on WhatsApp to complete your order.",
+    );
   const db = await getDb();
   const provider = getPaymentProvider();
   const env = getEnv();

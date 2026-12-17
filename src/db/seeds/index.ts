@@ -6,7 +6,7 @@
 import { createHash } from "node:crypto";
 import { eq, getTableName, is, sql } from "drizzle-orm";
 import { PgTable } from "drizzle-orm/pg-core";
-import type { Database } from "@/db/client";
+import type { Database, Tx } from "@/db/client";
 import * as s from "@/db/schema";
 import { calculateDeposit } from "@/features/deposits/domain/calculate";
 import { DEMO_POLICY, type PolicySnapshot } from "@/features/deposits/domain/types";
@@ -575,6 +575,168 @@ function pathTo(status: OrderStatus, delivery: boolean, paid: boolean): OrderSta
 
 const ymd = (d: Date) => d.toISOString().slice(0, 10);
 
+/**
+ * The shop's catalogue and operating set-up: categories, occasions, wraps, ribbons, extras,
+ * flowers, bouquets, delivery zones, slots and opening hours. Shared by the demo and by a new
+ * live shop, where every bouquet starts as a hidden draft for the owner to check and publish.
+ */
+async function seedCatalogue(tx: Tx, today: Date, productStatus: "published" | "draft") {
+  /* ── Catalogue ── */
+  await tx.insert(s.categories).values(
+    CATEGORIES.map((c, i) => ({
+      id: `cat_${c.slug}`,
+      slug: c.slug,
+      name: c.name,
+      description: c.description,
+      sortOrder: i,
+    })),
+  );
+  await tx.insert(s.occasions).values(
+    OCCASIONS.map((o, i) => {
+      const image = img(o.image, o.fallback);
+      return {
+        id: `occ_${o.slug}`,
+        slug: o.slug,
+        name: o.name,
+        description: o.description,
+        image: image.url,
+        isIllustrative: image.illustrative,
+        sortOrder: i,
+      };
+    }),
+  );
+  await tx
+    .insert(s.wrapOptions)
+    .values(WRAPS.map((w, i) => ({ id: `wrap_${w.slug}`, ...w, sortOrder: i })));
+  await tx.insert(s.ribbonOptions).values(
+    RIBBONS.map((r, i) => ({
+      id: `ribbon_${r.slug}`,
+      ...r,
+      inventorySku: "RIBBON",
+      sortOrder: i,
+    })),
+  );
+  await tx.insert(s.extras).values(
+    EXTRAS.map((e, i) => {
+      const image = img(e.image);
+      return {
+        id: `extra_${e.slug}`,
+        ...e,
+        image: image.url,
+        isIllustrative: image.url ? image.illustrative : true,
+        sortOrder: i,
+      };
+    }),
+  );
+  await tx.insert(s.flowers).values(
+    FLOWERS.map((f, i) => {
+      const image = img(f.image);
+      const { image: _image, ...rest } = f;
+      return {
+        id: `flower_${f.slug}`,
+        ...rest,
+        image: image.url,
+        isIllustrative: image.url ? image.illustrative : true,
+        sortOrder: i,
+      };
+    }),
+  );
+
+  for (const [i, p] of PRODUCTS.entries()) {
+    const images = p.images
+      .map((im) => ({ ...img(im.path, im.fallback), alt: im.alt }))
+      .filter((im) => im.url);
+    await tx.insert(s.products).values({
+      id: `prod_${p.slug}`,
+      slug: p.slug,
+      sku: p.sku,
+      name: p.name,
+      shortDescription: p.short,
+      description: p.description,
+      categoryId: `cat_${p.category}`,
+      basePrice: nle(Math.min(...p.sizes.map((v) => v.price))),
+      colours: p.colours,
+      styles: p.styles,
+      recipients: p.recipients,
+      defaultWrap: p.defaultWrap,
+      defaultRibbon: p.defaultRibbon,
+      leadTimeHours: p.leadTimeHours,
+      featured: p.featured,
+      status: productStatus,
+      popularity: p.popularity,
+      sortOrder: i,
+      // No photograph yet: the storefront shows a labelled botanical panel.
+      isIllustrative: images.length === 0 || images.every((im) => im.illustrative),
+      createdAt: new Date(today.getTime() - (60 - i * 4) * DAY),
+    });
+    if (images.length) {
+      await tx.insert(s.productImages).values(
+        images.map((im, n) => ({
+          id: `pimg_${p.slug}_${n + 1}`,
+          productId: `prod_${p.slug}`,
+          url: im.url,
+          alt: im.alt,
+          isIllustrative: im.illustrative,
+          sortOrder: n,
+        })),
+      );
+    }
+    await tx.insert(s.productVariants).values(
+      p.sizes.map((v, n) => ({
+        id: `var_${p.slug}_${v.name.toLowerCase()}`,
+        productId: `prod_${p.slug}`,
+        name: v.name,
+        price: nle(v.price),
+        stems: v.stems,
+        description: v.description,
+        extraLeadHours: v.extraLead ?? 0,
+        recipe: Object.entries(v.recipe).map(([sku, quantity]) => ({ sku, quantity })),
+        sortOrder: n,
+      })),
+    );
+    await tx
+      .insert(s.productOccasions)
+      .values(p.occasions.map((o) => ({ productId: `prod_${p.slug}`, occasionId: `occ_${o}` })));
+    await tx
+      .insert(s.productFlowers)
+      .values(p.flowers.map((f) => ({ productId: `prod_${p.slug}`, flowerId: `flower_${f}` })));
+  }
+
+  /* ── Operations ── */
+  await tx.insert(s.deliveryZones).values(
+    ZONES.map((z, i) => ({
+      id: `zone_${z.slug}`,
+      slug: z.slug,
+      name: z.name,
+      fee: z.fee,
+      expressFee: z.express ? z.fee + nle(40) : 0,
+      sameDay: z.sameDay,
+      express: z.express,
+      verified: false,
+      sortOrder: i,
+    })),
+  );
+  await tx.insert(s.deliverySlots).values(
+    SLOTS.map((sl, i) => ({
+      id: `slot_${i + 1}`,
+      label: sl.label,
+      startMinutes: sl.start,
+      endMinutes: sl.end,
+      kind: sl.kind as "delivery" | "collection",
+      capacity: sl.capacity,
+      sortOrder: i,
+    })),
+  );
+  await tx.insert(s.businessHours).values(
+    [0, 1, 2, 3, 4, 5, 6].map((d) => ({
+      dayOfWeek: d,
+      open: true,
+      opensMinutes: d === 0 ? 600 : 540,
+      closesMinutes: d === 0 ? 960 : 1080,
+    })),
+  );
+}
+
 export async function resetAndSeed(db: Database, now = new Date()): Promise<void> {
   const names = ALL_TABLES.map((t) => `"${getTableName(t)}"`).join(", ");
   await db.execute(sql.raw(`TRUNCATE TABLE ${names} RESTART IDENTITY CASCADE`));
@@ -607,160 +769,8 @@ export async function resetAndSeed(db: Database, now = new Date()): Promise<void
       })),
     );
 
-    /* ── Catalogue ── */
-    await tx.insert(s.categories).values(
-      CATEGORIES.map((c, i) => ({
-        id: `cat_${c.slug}`,
-        slug: c.slug,
-        name: c.name,
-        description: c.description,
-        sortOrder: i,
-      })),
-    );
-    await tx.insert(s.occasions).values(
-      OCCASIONS.map((o, i) => {
-        const image = img(o.image, o.fallback);
-        return {
-          id: `occ_${o.slug}`,
-          slug: o.slug,
-          name: o.name,
-          description: o.description,
-          image: image.url,
-          isIllustrative: image.illustrative,
-          sortOrder: i,
-        };
-      }),
-    );
-    await tx
-      .insert(s.wrapOptions)
-      .values(WRAPS.map((w, i) => ({ id: `wrap_${w.slug}`, ...w, sortOrder: i })));
-    await tx.insert(s.ribbonOptions).values(
-      RIBBONS.map((r, i) => ({
-        id: `ribbon_${r.slug}`,
-        ...r,
-        inventorySku: "RIBBON",
-        sortOrder: i,
-      })),
-    );
-    await tx.insert(s.extras).values(
-      EXTRAS.map((e, i) => {
-        const image = img(e.image);
-        return {
-          id: `extra_${e.slug}`,
-          ...e,
-          image: image.url,
-          isIllustrative: image.url ? image.illustrative : true,
-          sortOrder: i,
-        };
-      }),
-    );
-    await tx.insert(s.flowers).values(
-      FLOWERS.map((f, i) => {
-        const image = img(f.image);
-        const { image: _image, ...rest } = f;
-        return {
-          id: `flower_${f.slug}`,
-          ...rest,
-          image: image.url,
-          isIllustrative: image.url ? image.illustrative : true,
-          sortOrder: i,
-        };
-      }),
-    );
+    await seedCatalogue(tx, today, "published");
 
-    for (const [i, p] of PRODUCTS.entries()) {
-      const images = p.images
-        .map((im) => ({ ...img(im.path, im.fallback), alt: im.alt }))
-        .filter((im) => im.url);
-      await tx.insert(s.products).values({
-        id: `prod_${p.slug}`,
-        slug: p.slug,
-        sku: p.sku,
-        name: p.name,
-        shortDescription: p.short,
-        description: p.description,
-        categoryId: `cat_${p.category}`,
-        basePrice: nle(Math.min(...p.sizes.map((v) => v.price))),
-        colours: p.colours,
-        styles: p.styles,
-        recipients: p.recipients,
-        defaultWrap: p.defaultWrap,
-        defaultRibbon: p.defaultRibbon,
-        leadTimeHours: p.leadTimeHours,
-        featured: p.featured,
-        status: "published",
-        popularity: p.popularity,
-        sortOrder: i,
-        // No photograph yet: the storefront shows a labelled botanical panel.
-        isIllustrative: images.length === 0 || images.every((im) => im.illustrative),
-        createdAt: new Date(today.getTime() - (60 - i * 4) * DAY),
-      });
-      if (images.length) {
-        await tx.insert(s.productImages).values(
-          images.map((im, n) => ({
-            id: `pimg_${p.slug}_${n + 1}`,
-            productId: `prod_${p.slug}`,
-            url: im.url,
-            alt: im.alt,
-            isIllustrative: im.illustrative,
-            sortOrder: n,
-          })),
-        );
-      }
-      await tx.insert(s.productVariants).values(
-        p.sizes.map((v, n) => ({
-          id: `var_${p.slug}_${v.name.toLowerCase()}`,
-          productId: `prod_${p.slug}`,
-          name: v.name,
-          price: nle(v.price),
-          stems: v.stems,
-          description: v.description,
-          extraLeadHours: v.extraLead ?? 0,
-          recipe: Object.entries(v.recipe).map(([sku, quantity]) => ({ sku, quantity })),
-          sortOrder: n,
-        })),
-      );
-      await tx
-        .insert(s.productOccasions)
-        .values(p.occasions.map((o) => ({ productId: `prod_${p.slug}`, occasionId: `occ_${o}` })));
-      await tx
-        .insert(s.productFlowers)
-        .values(p.flowers.map((f) => ({ productId: `prod_${p.slug}`, flowerId: `flower_${f}` })));
-    }
-
-    /* ── Operations ── */
-    await tx.insert(s.deliveryZones).values(
-      ZONES.map((z, i) => ({
-        id: `zone_${z.slug}`,
-        slug: z.slug,
-        name: z.name,
-        fee: z.fee,
-        expressFee: z.express ? z.fee + nle(40) : 0,
-        sameDay: z.sameDay,
-        express: z.express,
-        verified: false,
-        sortOrder: i,
-      })),
-    );
-    await tx.insert(s.deliverySlots).values(
-      SLOTS.map((sl, i) => ({
-        id: `slot_${i + 1}`,
-        label: sl.label,
-        startMinutes: sl.start,
-        endMinutes: sl.end,
-        kind: sl.kind as "delivery" | "collection",
-        capacity: sl.capacity,
-        sortOrder: i,
-      })),
-    );
-    await tx.insert(s.businessHours).values(
-      [0, 1, 2, 3, 4, 5, 6].map((d) => ({
-        dayOfWeek: d,
-        open: true,
-        opensMinutes: d === 0 ? 600 : 540,
-        closesMinutes: d === 0 ? 960 : 1080,
-      })),
-    );
     await tx.insert(s.paymentPolicies).values({
       id: "policy_v1",
       version: 1,
@@ -1467,5 +1477,98 @@ export async function resetAndSeed(db: Database, now = new Date()): Promise<void
         createdAt: new Date(today.getTime() - 2 * DAY),
       },
     ]);
+  });
+}
+
+/** Settings row naming the database as a real shop, so no demo command will touch it. */
+export const SHOP_DATABASE_MARKER = "shop_database";
+
+/**
+ * Starting data for a new live shop: the catalogue and operating set-up only. Bouquets and
+ * journal articles start as hidden drafts for the owner to check and publish. There are no
+ * accounts, customers, orders, payments, reviews or promotion codes. Stock is not counted
+ * ("availability" mode) until the owner records real quantities. Expects empty tables.
+ */
+export async function seedShop(db: Database, now = new Date()): Promise<void> {
+  const today = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
+  await db.transaction(async (tx) => {
+    await seedCatalogue(tx, today, "draft");
+    await tx.insert(s.paymentPolicies).values({
+      id: "policy_v1",
+      version: 1,
+      config: DEMO_POLICY,
+      isActive: true,
+      note: "Starting values carried over from the demonstration — confirm with the owner before launch.",
+      createdBy: "Setup",
+      createdAt: now,
+    });
+    await tx.insert(s.inventoryItems).values(
+      INVENTORY.map((it) => ({
+        id: `inv_${it.sku.toLowerCase()}`,
+        sku: it.sku,
+        name: it.name,
+        kind: it.kind,
+        unit: it.unit,
+        onHand: 0,
+        committed: 0,
+        reserved: 0,
+        lowStockThreshold: it.low,
+        // Matches the dashboard's "availability" mode: nothing is counted until the owner
+        // records real quantities and switches back to tracked stock.
+        tracked: false,
+      })),
+    );
+    await tx.insert(s.articles).values(
+      ARTICLES.map((a, i) => {
+        const image = img(a.image);
+        return {
+          id: `article_${i + 1}`,
+          slug: a.slug,
+          title: a.title,
+          excerpt: a.excerpt,
+          body: a.body,
+          image: image.url,
+          imageAlt: a.imageAlt,
+          isIllustrative: image.url ? image.illustrative : true,
+          relatedProductSlugs: [...a.related],
+          readingMinutes: a.readingMinutes,
+          seoDescription: a.excerpt,
+          status: "draft" as const,
+        };
+      }),
+    );
+    await tx.insert(s.settings).values([
+      { key: SHOP_DATABASE_MARKER, value: true },
+      {
+        key: "business",
+        value: {
+          name: siteConfig.name,
+          tagline: siteConfig.tagline,
+          phone: siteConfig.phoneDisplay,
+          whatsapp: siteConfig.whatsappNumber,
+          email: "",
+          address: siteConfig.address,
+        },
+      },
+      {
+        key: "scheduling",
+        value: { sameDayCutoffMinutes: 14 * 60, maxAdvanceDays: 60, timezone: "Africa/Freetown" },
+      },
+      { key: "inventory", value: { mode: "availability" } },
+      {
+        key: "notifications",
+        value: { whatsapp: false, email: false, sms: false, simulate: false },
+      },
+    ]);
+    await tx.insert(s.auditLogs).values({
+      actorName: "Setup",
+      actorRole: "owner",
+      action: "shop.created",
+      entityType: "settings",
+      entityId: null,
+      summary:
+        "Shop set up from the starting catalogue: bouquets and articles are drafts; payment policy v1 holds the starting values.",
+      createdAt: now,
+    });
   });
 }

@@ -160,8 +160,8 @@ export default async function ProductPage({ params }: Props) {
             <Disclosure title="Delivery and collection">
               <p>
                 Collect from the shop at IMAT Junction for free, or choose delivery to selected
-                areas of Freetown at checkout. Delivery areas and fees shown on this demonstration
-                are illustrative.
+                areas of Freetown at checkout.
+                {demo && " Delivery areas and fees shown on this demonstration are illustrative."}
               </p>
               <p>
                 <Link

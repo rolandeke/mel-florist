@@ -1,3 +1,4 @@
+import { getEnv } from "@/config/env";
 import type { Metadata } from "next";
 import { asc, eq } from "drizzle-orm";
 import { CheckoutForm } from "@/components/checkout/checkout-form";
@@ -49,6 +50,7 @@ export default async function CheckoutPage() {
         prefill={prefill}
         shopAddress={`${a.street}, ${a.landmark}`}
         refundPolicy={policy.config.refundPolicy}
+        demo={getEnv().isDemo}
       />
     </div>
   );
