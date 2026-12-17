@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Check, Store, Truck } from "lucide-react";
 import { QuoteTotals } from "@/components/storefront/order-summary";
+import { PromoCodeField } from "@/components/storefront/promo-code-field";
 import { lineSummary } from "@/components/storefront/bag-line";
 import { Button, buttonClasses } from "@/components/ui/button";
 import { Checkbox, Field, Input, Select, Textarea } from "@/components/ui/field";
@@ -30,6 +31,7 @@ interface Props {
   prefill: { name: string; phone: string; whatsapp: string; email: string } | null;
   shopAddress: string;
   refundPolicy: string;
+  demo: boolean;
 }
 
 type Errors = Record<string, string>;
@@ -99,7 +101,7 @@ export function CheckoutForm(props: Props) {
   return <CheckoutFormInner {...props} />;
 }
 
-function CheckoutFormInner({ zones, prefill, shopAddress, refundPolicy }: Props) {
+function CheckoutFormInner({ zones, prefill, shopAddress, refundPolicy, demo }: Props) {
   const router = useRouter();
   const hydrated = true;
   const [draft] = useState(readDraft);
@@ -555,7 +557,11 @@ function CheckoutFormInner({ zones, prefill, shopAddress, refundPolicy }: Props)
                   label="Delivery area"
                   htmlFor={fid("zoneSlug")}
                   error={err("zoneSlug")}
-                  hint="Demonstration areas and fees — coverage is confirmed by the shop."
+                  hint={
+                    demo
+                      ? "Demonstration areas and fees — coverage is confirmed by the shop."
+                      : undefined
+                  }
                   className="sm:col-span-2"
                 >
                   <Select
@@ -909,6 +915,7 @@ function CheckoutFormInner({ zones, prefill, shopAddress, refundPolicy }: Props)
                   </li>
                 ))}
               </ul>
+              <PromoCodeField quote={quote} error={err("promoCode")} className="mb-5" />
               <div aria-busy={loading}>
                 <QuoteTotals quote={quote} />
               </div>

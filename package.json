@@ -28,6 +28,8 @@
     "demo:hosted:reset": "tsx --env-file=.env.hosted-demo --conditions=react-server scripts/database/reset.ts",
     "demo:preview:setup": "tsx --env-file=.env.hosted-preview --conditions=react-server scripts/database/hosted-setup.ts",
     "demo:preview:reset": "tsx --env-file=.env.hosted-preview --conditions=react-server scripts/database/reset.ts",
+    "live:setup": "tsx --env-file=.env.live --conditions=react-server scripts/database/live-setup.ts",
+    "live:staff": "tsx --env-file=.env.live --conditions=react-server scripts/database/live-staff.ts",
     "images:prepare": "tsx scripts/images/prepare.ts",
     "check": "pnpm lint && pnpm typecheck && pnpm format:check && pnpm test"
   },

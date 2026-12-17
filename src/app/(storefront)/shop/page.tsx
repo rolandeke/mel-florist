@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { ProductListing } from "@/components/products/product-grid";
 import { parseFilters } from "@/features/catalogue/filter";
 import { loadCatalogue } from "@/features/catalogue/queries";
+import { getEnv } from "@/config/env";
 
 export const metadata: Metadata = {
   title: "Our bouquets",
@@ -24,7 +25,8 @@ export default async function ShopPage({
           Our bouquets
         </h1>
         <p className="text-muted mt-3 max-w-xl">
-          Every arrangement is made to order by hand. Prices shown are demonstration prices.
+          Every arrangement is made to order by hand.
+          {getEnv().isDemo && " Prices shown are demonstration prices."}
         </p>
       </header>
       <ProductListing catalogue={catalogue} filters={filters} clearHref="/shop" />

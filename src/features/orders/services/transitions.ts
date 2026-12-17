@@ -5,6 +5,7 @@ import { fulfilStock, hasLiveReservation, releaseStock } from "@/features/invent
 import { recordNotification, type NotificationTemplate } from "@/features/notifications/service";
 import { assertTransition, TransitionError } from "@/features/orders/domain/state-machine";
 import { ORDER_STATUS_LABELS, type Actor, type OrderStatus } from "@/features/orders/domain/types";
+import { releasePromotion, retakePromotion } from "@/features/promotions/service";
 import { formatMoney } from "@/lib/money";
 import {
   CUSTOMER_COPY,
@@ -76,6 +77,12 @@ export async function applyTransition(
     patch.reviewNote = null;
   }
   await tx.update(s.orders).set(patch).where(eq(s.orders.id, order.id));
+
+  if (order.promoCode) {
+    const ending = to === "CANCELLED" || to === "DECLINED" || to === "EXPIRED";
+    if (ending && from !== "EXPIRED") await releasePromotion(tx, order.promoCode);
+    else if (from === "EXPIRED" && !ending) await retakePromotion(tx, order.promoCode);
+  }
 
   if (to === "CANCELLED" || to === "DECLINED" || to === "EXPIRED") {
     await releaseStock(tx, order.id);

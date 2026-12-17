@@ -18,6 +18,16 @@ the preview serves pages from Vercel's Dublin region against Supabase in Ireland
 setup are in `docs/deployment/hosted-demo.md`. Open: turn on Vercel Deployment Protection (the
 preview was publicly reachable when checked), and merge to `main` so production can build.
 
+**Going live (17 December 2026).** Live mode can now be set up without code changes; the steps are
+in `docs/deployment/going-live.md`. `pnpm live:setup` (reads `.env.live`) prepares a new, separate
+database with the starting catalogue: the 12 bouquets and 5 articles as hidden drafts, no accounts,
+customers, orders, reviews or codes, stock uncounted. `pnpm live:staff` links a Supabase sign-in to
+an owner, admin or staff account without handling passwords. Live mode no longer requires the unused
+`SUPABASE_SECRET_KEY` and `SUPABASE_STORAGE_BUCKET`. While `ENABLE_LIVE_PAYMENTS` is not `true`,
+customers can order but are asked to finish on WhatsApp. Verified locally against a throwaway
+Postgres in live mode; not yet run against a real Supabase project, Supabase Auth or Monime.
+Open: the stall after idle on Vercel (PR rolandeke/mel-florist#2 did not fix it).
+
 ## Phase checklist
 
 - [x] **Phase 0 — Discovery and planning**

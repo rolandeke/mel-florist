@@ -29,7 +29,7 @@ use are also tracked in [production readiness](../deployment/production-readines
 | Balance payments   | Once the minimum is met, an online payment must clear the whole balance; part-payments need staff                                                                                                                                                        |
 | Quoted orders      | Orders from accepted quotations reserve no stock, default to collection and have a free-text time                                                                                                                                                        |
 | Delivery           | No rider assignment, routing, proof of delivery, map or coordinates                                                                                                                                                                                      |
-| Promotions         | Usage is counted when an order is placed, not when it is paid, and is not given back if the order expires or is cancelled                                                                                                                                |
+| Promotions         | A code is counted when the order is placed, not when it is paid; it is given back if the order is cancelled, declined or expires. A reinstated order keeps its discount even if the code has since run out                                               |
 | Reinstated orders  | Reinstating an expired order after a late payment does not re-reserve stock; staff must check by hand                                                                                                                                                    |
 | Unmatched events   | A provider event that matches no payment attempt is stored as rejected but is attached to no order                                                                                                                                                       |
 | Initial live data  | No tooling to set up a live database (policy, hours, zones, catalogue, staff)                                                                                                                                                                            |
@@ -78,7 +78,7 @@ checked by hand are listed in [progress](progress.md).
   anywhere in `src`; animation is CSS-based and forms use native form actions.
 - Several variables in `.env.example` are not read by the application
   (see [environment variables](../deployment/environment-variables.md)).
-- `SUPABASE_SECRET_KEY` and `SUPABASE_STORAGE_BUCKET` are required to start live mode but unused.
+- Live sign-in (Supabase Auth password grant) and `pnpm live:staff` have not yet been run against a real Supabase project.
 - Services query the database directly through Drizzle; there is no separate repository layer.
 
 ## Recorded during final QA

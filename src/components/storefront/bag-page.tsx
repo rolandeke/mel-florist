@@ -1,14 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
-import { Button, buttonClasses } from "@/components/ui/button";
-import { Input } from "@/components/ui/field";
+import { buttonClasses } from "@/components/ui/button";
 import { Notice } from "@/components/ui/misc";
 import { useBagLines, useCartStore, useHydrated } from "@/features/cart/store";
 import { useQuote } from "@/features/cart/use-quote";
 import { BagLine } from "./bag-line";
 import { QuoteTotals } from "./order-summary";
+import { PromoCodeField } from "./promo-code-field";
 
 export function BagPage({ productNames }: { productNames: Record<string, string> }) {
   const hydrated = useHydrated();
@@ -16,9 +15,6 @@ export function BagPage({ productNames }: { productNames: Record<string, string>
   const saved = useCartStore((s) => s.saved);
   const moveToBag = useCartStore((s) => s.moveToBag);
   const removeSaved = useCartStore((s) => s.removeSaved);
-  const promoCode = useCartStore((s) => s.promoCode);
-  const setPromo = useCartStore((s) => s.setPromo);
-  const [code, setCode] = useState("");
   const { quote, loading, error } = useQuote(lines, { enabled: hydrated });
 
   if (!hydrated)
@@ -114,45 +110,7 @@ export function BagPage({ productNames }: { productNames: Record<string, string>
         <aside aria-label="Order summary" className="lg:sticky lg:top-28 lg:self-start">
           <div className="border-border bg-surface rounded-md border p-5 sm:p-6">
             <h2 className="text-title mb-4">Summary</h2>
-            <form
-              className="mb-5"
-              onSubmit={(e) => {
-                e.preventDefault();
-                setPromo(code.trim() ? code.trim().toUpperCase() : null);
-              }}
-            >
-              <label htmlFor="promo" className="mb-1.5 block text-sm font-medium">
-                Promotional code
-              </label>
-              <div className="flex gap-2">
-                <Input
-                  id="promo"
-                  value={code}
-                  onChange={(e) => setCode(e.target.value)}
-                  placeholder={promoCode ?? "Enter code"}
-                  autoCapitalize="characters"
-                  className="min-h-11 py-2"
-                />
-                <Button type="submit" variant="outline" size="sm">
-                  Apply
-                </Button>
-              </div>
-              {quote.promo && (
-                <p
-                  role="status"
-                  className={`mt-2 text-sm ${quote.promo.ok ? "text-success" : "text-error"}`}
-                >
-                  {quote.promo.message}{" "}
-                  <button
-                    type="button"
-                    className="underline underline-offset-4"
-                    onClick={() => (setPromo(null), setCode(""))}
-                  >
-                    Remove
-                  </button>
-                </p>
-              )}
-            </form>
+            <PromoCodeField quote={quote} className="mb-5" />
             <QuoteTotals quote={quote} showDelivery={false} />
             <p className="text-muted mt-3 text-sm">
               Delivery is calculated at checkout. Collection from the shop is free.

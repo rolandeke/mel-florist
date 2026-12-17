@@ -33,14 +33,16 @@ export type AppEnv = z.infer<typeof schema> & { isDemo: boolean; isLive: boolean
 
 const DEMO_FALLBACK_SECRET = "demo-mode-session-secret-not-for-production-use-0001";
 
-/** Variables that must be present (non-empty) before live mode will start. */
+/**
+ * Variables that must be present (non-empty) before live mode will start.
+ * SUPABASE_SECRET_KEY is used only by `pnpm live:staff` on a trusted machine,
+ * so the running site does not need it.
+ */
 export const LIVE_REQUIRED = [
   "DATABASE_URL",
   "SESSION_SECRET",
   "NEXT_PUBLIC_SUPABASE_URL",
   "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY",
-  "SUPABASE_SECRET_KEY",
-  "SUPABASE_STORAGE_BUCKET",
   "MONIME_ACCESS_TOKEN",
   "MONIME_SPACE_ID",
   "MONIME_WEBHOOK_SECRET",

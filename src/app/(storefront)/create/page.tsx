@@ -1,3 +1,4 @@
+import { getEnv } from "@/config/env";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { BouquetBuilder } from "@/components/builder/bouquet-builder";
@@ -33,6 +34,7 @@ export default async function CreatePage() {
           ribbons={catalogue.ribbons}
           extras={catalogue.extras}
           depositPercent={policy.config.customBouquetDepositPercent}
+          demo={getEnv().isDemo}
         />
       ) : (
         <p className="text-muted">The bouquet builder is not available at the moment.</p>
