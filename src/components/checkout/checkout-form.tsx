@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Check, Store, Truck } from "lucide-react";
 import { QuoteTotals } from "@/components/storefront/order-summary";
+import { PromoCodeField } from "@/components/storefront/promo-code-field";
 import { lineSummary } from "@/components/storefront/bag-line";
 import { Button, buttonClasses } from "@/components/ui/button";
 import { Checkbox, Field, Input, Select, Textarea } from "@/components/ui/field";
@@ -909,6 +910,7 @@ function CheckoutFormInner({ zones, prefill, shopAddress, refundPolicy }: Props)
                   </li>
                 ))}
               </ul>
+              <PromoCodeField quote={quote} error={err("promoCode")} className="mb-5" />
               <div aria-busy={loading}>
                 <QuoteTotals quote={quote} />
               </div>
