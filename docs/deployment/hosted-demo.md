@@ -107,6 +107,17 @@ The admin order lifecycle needs longer limits over that connection and passes wi
 phone-sized bag journey fails because the test force-clicks a hidden size button while the page
 is still loading, but choosing a size by hand works. Speed on Vercel has not been measured yet.
 
+## Stalls after quiet spells
+
+Vercel freezes an idle server between requests. While it is frozen, the connection pooler can drop
+the server's idle database connections without it noticing; the next page then waits on a dead
+connection (observed on 17 December 2026: pages hanging 30–90 seconds for a few minutes, twice).
+Following Supabase's guidance, `src/db/liveness.ts` checks a connection that has been idle for 5
+seconds with `select 1` (3-second limit) and reconnects if it does not answer, and connections close
+after 5 idle seconds. A reconnection is logged as "Database connection went stale while idle".
+Vercel's own `attachDatabasePool` helper is not used: it officially supports `pg`, not the
+`postgres` driver this app uses.
+
 ## Resetting the hosted demo
 
 Use **Shop manager → Demo controls → Reset demo data** on the site, or from your machine:

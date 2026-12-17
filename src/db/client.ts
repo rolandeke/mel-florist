@@ -3,6 +3,7 @@ import path from "node:path";
 import { mkdirSync } from "node:fs";
 import type { PgliteDatabase } from "drizzle-orm/pglite";
 import { getEnv } from "@/config/env";
+import { checkedConnection, type LiveHandle } from "./liveness";
 import * as schema from "./schema";
 
 /**
@@ -21,11 +22,12 @@ export type Database = PgliteDatabase<typeof schema>;
 export type Tx = Parameters<Parameters<Database["transaction"]>[0]>[0];
 export type DbOrTx = Database | Tx;
 
-interface Holder {
-  promise?: Promise<Database>;
-  close?: () => Promise<void>;
-}
-const holder = ((globalThis as unknown as { __melsDb?: Holder }).__melsDb ??= {});
+const holder = ((globalThis as unknown as { __melsDb?: LiveHandle<Database> }).__melsDb ??= {});
+
+/** A hosted connection idle this long is checked before use (see ./liveness). */
+const STALE_AFTER_MS = 5_000;
+/** How long the check waits for `select 1` before reconnecting. */
+const PING_TIMEOUT_MS = 3_000;
 
 export const MIGRATIONS_DIR = path.join(process.cwd(), "supabase", "migrations");
 
@@ -41,13 +43,16 @@ async function connect(): Promise<Database> {
       );
     // Supabase's transaction pooler (Supavisor) rejects pipelined and prepared statements
     // ("invalid message format"), so each connection sends one query at a time.
+    // Short idle and connect timeouts suit serverless instances that are frozen between requests.
     const client = postgres(hostedUrl, {
       max: env.isLive ? 10 : 3,
       prepare: false,
       max_pipeline: 1,
-      idle_timeout: 20,
+      idle_timeout: 5,
+      connect_timeout: 10,
     });
-    holder.close = () => client.end();
+    holder.ping = () => client`select 1`;
+    holder.close = () => client.end({ timeout: 0 });
     return drizzle(client, { schema }) as unknown as Database;
   }
 
@@ -68,18 +73,29 @@ async function connect(): Promise<Database> {
   return db;
 }
 
-export function getDb(): Promise<Database> {
-  holder.promise ??= connect().catch((err) => {
+function open(): Promise<Database> {
+  holder.promise = connect().catch((err) => {
     holder.promise = undefined;
     throw err;
   });
   return holder.promise;
 }
 
+export function getDb(): Promise<Database> {
+  return checkedConnection(holder, open, {
+    staleAfterMs: STALE_AFTER_MS,
+    timeoutMs: PING_TIMEOUT_MS,
+    now: Date.now(),
+    onStale: () => console.warn("[mels] Database connection went stale while idle; reconnected."),
+  });
+}
+
 export async function closeDb(): Promise<void> {
   await holder.close?.();
   holder.promise = undefined;
   holder.close = undefined;
+  holder.ping = undefined;
+  holder.lastUsed = undefined;
 }
 
 export { schema };
