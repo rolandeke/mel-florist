@@ -62,6 +62,20 @@ Steps 1, 2 and 4 use your own accounts and secrets, so you do them yourself.
 Keep **Vercel Deployment Protection** on, so only your Vercel team can open previews: the sign-in
 pages show the demo logins by design, and `noindex` is not access control.
 
+## Region
+
+`vercel.json` runs the app's server functions in Vercel's Dublin region (`dub1`), next to a
+Supabase project in Ireland (`eu-west-1`). Every page makes many small database queries in turn,
+so the distance between the two decides how fast pages feel. If the Supabase project is elsewhere,
+change the region to match.
+
+Measured on 17 December 2026, from Freetown to Supabase in Ireland: 174 ms per query, so pages
+took 1–4 seconds when the app ran on a laptop in Freetown. All 17 storefront pages tested loaded
+(200) against Supabase, and 24 of the 27 browser journeys passed within their normal time limits.
+The admin order lifecycle needs longer limits over that connection and passes with them; the
+phone-sized bag journey fails because the test force-clicks a hidden size button while the page
+is still loading, but choosing a size by hand works. Speed on Vercel has not been measured yet.
+
 ## Resetting the hosted demo
 
 Use **Shop manager → Demo controls → Reset demo data** on the preview, or from your machine:

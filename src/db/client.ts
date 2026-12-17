@@ -35,8 +35,14 @@ async function connect(): Promise<Database> {
   if (hostedUrl) {
     const { default: postgres } = await import("postgres");
     const { drizzle } = await import("drizzle-orm/postgres-js");
-    // prepare:false keeps postgres-js compatible with Supabase's transaction pooler.
-    const client = postgres(hostedUrl, { max: env.isLive ? 10 : 3, prepare: false });
+    // Supabase's transaction pooler (Supavisor) rejects pipelined and prepared statements
+    // ("invalid message format"), so each connection sends one query at a time.
+    const client = postgres(hostedUrl, {
+      max: env.isLive ? 10 : 3,
+      prepare: false,
+      max_pipeline: 1,
+      idle_timeout: 20,
+    });
     holder.close = () => client.end();
     return drizzle(client, { schema }) as unknown as Database;
   }
