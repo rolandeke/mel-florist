@@ -45,7 +45,9 @@ export function QuoteTotals({
       <div className="bg-blush-soft mt-2 rounded-md px-3.5 py-3">
         <div className="text-wine flex justify-between font-medium">
           <dt>Minimum payment today</dt>
-          <dd className="tabular-nums">{formatMoney(quote.deposit.minimumDue)}</dd>
+          <dd className="whitespace-nowrap tabular-nums">
+            {formatMoney(quote.deposit.minimumDue)}
+          </dd>
         </div>
         <div className="text-muted mt-1 flex justify-between text-sm">
           <dt>

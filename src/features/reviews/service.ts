@@ -42,15 +42,13 @@ export async function submitReview(
     .from(s.orderItems)
     .where(eq(s.orderItems.orderId, order.id))
     .limit(1);
-  await db
-    .insert(s.reviews)
-    .values({
-      orderId: order.id,
-      productId: item?.productId ?? null,
-      productName: item?.name ?? null,
-      ...parsed.data,
-      status: "pending",
-      isIllustrative: false,
-    });
+  await db.insert(s.reviews).values({
+    orderId: order.id,
+    productId: item?.productId ?? null,
+    productName: item?.name ?? null,
+    ...parsed.data,
+    status: "pending",
+    isIllustrative: false,
+  });
   return { ok: true };
 }

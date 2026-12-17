@@ -393,15 +393,13 @@ export async function requestRefund(input: {
         `The refund must be between ${formatMoney(1)} and ${formatMoney(Math.max(refundable, 0))}.`,
       );
     }
-    await tx
-      .insert(s.refunds)
-      .values({
-        orderId: order.id,
-        amount: input.amount,
-        reason,
-        status: "requested",
-        requestedBy: input.staff.name,
-      });
+    await tx.insert(s.refunds).values({
+      orderId: order.id,
+      amount: input.amount,
+      reason,
+      status: "requested",
+      requestedBy: input.staff.name,
+    });
     await addHistory(tx, {
       orderId: order.id,
       kind: "payment",
@@ -477,17 +475,15 @@ export async function resolveRefund(input: {
         .update(s.refunds)
         .set({ status: "completed", reviewedBy: input.staff.name, reference, method })
         .where(eq(s.refunds.id, refund.id));
-      await tx
-        .insert(s.paymentTransactions)
-        .values({
-          orderId: order.id,
-          type: "refund",
-          method: provider.name === "mock" ? "mock" : "offline_mobile_money",
-          amount: refund.amount,
-          providerRef: `refund_${refund.id}`,
-          note: `${method} · ${reference}`,
-          recordedBy: input.staff.name,
-        });
+      await tx.insert(s.paymentTransactions).values({
+        orderId: order.id,
+        type: "refund",
+        method: provider.name === "mock" ? "mock" : "offline_mobile_money",
+        amount: refund.amount,
+        providerRef: `refund_${refund.id}`,
+        note: `${method} · ${reference}`,
+        recordedBy: input.staff.name,
+      });
       await tx
         .update(s.orders)
         .set({ amountRefunded: order.amountRefunded + refund.amount })

@@ -1,7 +1,7 @@
 import "server-only";
 import { and, gte, inArray, sql } from "drizzle-orm";
 import { getDb, schema as s, type DbOrTx } from "@/db/client";
-import { getSettings } from "@/features/settings/service";
+import { loadSettings } from "@/features/settings/service";
 import { businessDate, type SchedulingContext } from "./domain";
 
 const HOLDING: string[] = [
@@ -20,7 +20,7 @@ export async function loadSchedulingContext(
   const db = opts.db ?? (await getDb());
   const now = opts.now ?? new Date();
   const [{ scheduling }, hours, blackouts, slots, usageRows] = await Promise.all([
-    getSettings(),
+    loadSettings(db),
     db.select().from(s.businessHours),
     db.select().from(s.blackoutDates),
     db.select().from(s.deliverySlots),

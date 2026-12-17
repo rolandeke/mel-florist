@@ -30,6 +30,10 @@ export interface BusinessSettings {
   whatsapp: string;
   email: string;
   address: { street: string; landmark: string; city: string; country: string };
+  /** Owner-written walking directions; falls back to the built-in ones when empty. */
+  directions?: string[];
+  /** Managed by the admin settings screen (see features/admin/settings-queries). */
+  closure?: unknown;
 }
 export interface SchedulingSettings {
   sameDayCutoffMinutes: number;
@@ -61,8 +65,12 @@ const DEFAULTS = {
 };
 export type SettingsMap = typeof DEFAULTS;
 
-export const getSettings = cache(async (): Promise<SettingsMap> => {
-  const db = await getDb();
+/**
+ * Reads settings on a given connection. Code running inside a transaction MUST
+ * use this with its `tx`: a query on the shared connection would wait for the
+ * transaction to finish (and, on the single-connection demo database, never return).
+ */
+export async function loadSettings(db: DbOrTx): Promise<SettingsMap> {
   const rows = await db.select().from(s.settings);
   const out = structuredClone(DEFAULTS) as SettingsMap;
   for (const row of rows) {
@@ -75,7 +83,10 @@ export const getSettings = cache(async (): Promise<SettingsMap> => {
     }
   }
   return out;
-});
+}
+
+/** Per-request cached settings for pages and components. Not for use inside a transaction. */
+export const getSettings = cache(async (): Promise<SettingsMap> => loadSettings(await getDb()));
 
 export async function saveSetting<K extends keyof SettingsMap>(
   key: K,

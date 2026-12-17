@@ -7,7 +7,7 @@ import { nextReference, upsertCustomer } from "@/features/checkout/place-order";
 import { calculateDeposit } from "@/features/deposits/domain/calculate";
 import type { PolicySnapshot } from "@/features/deposits/domain/types";
 import { recordNotification } from "@/features/notifications/service";
-import { addHistory, audit } from "@/features/orders/services/core";
+import { addHistory, audit, OrderError } from "@/features/orders/services/core";
 import { getActivePolicy } from "@/features/settings/service";
 import { addDays, businessDate } from "@/features/scheduling/domain";
 import { formatMoney } from "@/lib/money";
@@ -104,7 +104,7 @@ export async function sendQuotation(input: {
   const items = input.items.filter(
     (i) => i.description.trim() && Number.isSafeInteger(i.amount) && i.amount > 0,
   );
-  if (!items.length) throw new Error("Add at least one priced line to the quotation.");
+  if (!items.length) throw new OrderError("Add at least one priced line to the quotation.");
   const db = await getDb();
   await db.transaction(async (tx) => {
     const [request] = await tx
@@ -114,7 +114,7 @@ export async function sendQuotation(input: {
       .limit(1)
       .for("update");
     if (!request || !["new", "quoted"].includes(request.status))
-      throw new Error("This request can no longer be quoted.");
+      throw new OrderError("This request can no longer be quoted.");
     await tx
       .update(s.quotations)
       .set({ status: "expired" })

@@ -572,17 +572,15 @@ export async function resetAndSeed(db: Database, now = new Date()): Promise<void
   await db.transaction(async (tx) => {
     /* ── Identity ── */
     const passwordHash = hashPassword(DEMO_PASSWORD);
-    await tx
-      .insert(s.users)
-      .values(
-        DEMO_ACCOUNTS.map((a) => ({
-          id: `user_${a.key}`,
-          email: a.email,
-          name: a.name,
-          role: a.role,
-          passwordHash,
-        })),
-      );
+    await tx.insert(s.users).values(
+      DEMO_ACCOUNTS.map((a) => ({
+        id: `user_${a.key}`,
+        email: a.email,
+        name: a.name,
+        role: a.role,
+        passwordHash,
+      })),
+    );
     await tx.insert(s.customers).values(
       CUSTOMERS.map((c, i) => ({
         id: `cust_${i + 1}`,
@@ -598,17 +596,15 @@ export async function resetAndSeed(db: Database, now = new Date()): Promise<void
     );
 
     /* ── Catalogue ── */
-    await tx
-      .insert(s.categories)
-      .values(
-        CATEGORIES.map((c, i) => ({
-          id: `cat_${c.slug}`,
-          slug: c.slug,
-          name: c.name,
-          description: c.description,
-          sortOrder: i,
-        })),
-      );
+    await tx.insert(s.categories).values(
+      CATEGORIES.map((c, i) => ({
+        id: `cat_${c.slug}`,
+        slug: c.slug,
+        name: c.name,
+        description: c.description,
+        sortOrder: i,
+      })),
+    );
     await tx.insert(s.occasions).values(
       OCCASIONS.map((o, i) => {
         const image = img(o.image, o.fallback);
@@ -626,16 +622,14 @@ export async function resetAndSeed(db: Database, now = new Date()): Promise<void
     await tx
       .insert(s.wrapOptions)
       .values(WRAPS.map((w, i) => ({ id: `wrap_${w.slug}`, ...w, sortOrder: i })));
-    await tx
-      .insert(s.ribbonOptions)
-      .values(
-        RIBBONS.map((r, i) => ({
-          id: `ribbon_${r.slug}`,
-          ...r,
-          inventorySku: "RIBBON",
-          sortOrder: i,
-        })),
-      );
+    await tx.insert(s.ribbonOptions).values(
+      RIBBONS.map((r, i) => ({
+        id: `ribbon_${r.slug}`,
+        ...r,
+        inventorySku: "RIBBON",
+        sortOrder: i,
+      })),
+    );
     await tx.insert(s.extras).values(
       EXTRAS.map((e, i) => {
         const image = img(e.image);
@@ -690,18 +684,16 @@ export async function resetAndSeed(db: Database, now = new Date()): Promise<void
         createdAt: new Date(today.getTime() - (60 - i * 4) * DAY),
       });
       if (images.length) {
-        await tx
-          .insert(s.productImages)
-          .values(
-            images.map((im, n) => ({
-              id: `pimg_${p.slug}_${n + 1}`,
-              productId: `prod_${p.slug}`,
-              url: im.url,
-              alt: im.alt,
-              isIllustrative: im.illustrative,
-              sortOrder: n,
-            })),
-          );
+        await tx.insert(s.productImages).values(
+          images.map((im, n) => ({
+            id: `pimg_${p.slug}_${n + 1}`,
+            productId: `prod_${p.slug}`,
+            url: im.url,
+            alt: im.alt,
+            isIllustrative: im.illustrative,
+            sortOrder: n,
+          })),
+        );
       }
       await tx.insert(s.productVariants).values(
         p.sizes.map((v, n) => ({
@@ -725,44 +717,38 @@ export async function resetAndSeed(db: Database, now = new Date()): Promise<void
     }
 
     /* ── Operations ── */
-    await tx
-      .insert(s.deliveryZones)
-      .values(
-        ZONES.map((z, i) => ({
-          id: `zone_${z.slug}`,
-          slug: z.slug,
-          name: z.name,
-          fee: z.fee,
-          expressFee: z.express ? z.fee + nle(40) : 0,
-          sameDay: z.sameDay,
-          express: z.express,
-          verified: false,
-          sortOrder: i,
-        })),
-      );
-    await tx
-      .insert(s.deliverySlots)
-      .values(
-        SLOTS.map((sl, i) => ({
-          id: `slot_${i + 1}`,
-          label: sl.label,
-          startMinutes: sl.start,
-          endMinutes: sl.end,
-          kind: sl.kind as "delivery" | "collection",
-          capacity: sl.capacity,
-          sortOrder: i,
-        })),
-      );
-    await tx
-      .insert(s.businessHours)
-      .values(
-        [0, 1, 2, 3, 4, 5, 6].map((d) => ({
-          dayOfWeek: d,
-          open: true,
-          opensMinutes: d === 0 ? 600 : 540,
-          closesMinutes: d === 0 ? 960 : 1080,
-        })),
-      );
+    await tx.insert(s.deliveryZones).values(
+      ZONES.map((z, i) => ({
+        id: `zone_${z.slug}`,
+        slug: z.slug,
+        name: z.name,
+        fee: z.fee,
+        expressFee: z.express ? z.fee + nle(40) : 0,
+        sameDay: z.sameDay,
+        express: z.express,
+        verified: false,
+        sortOrder: i,
+      })),
+    );
+    await tx.insert(s.deliverySlots).values(
+      SLOTS.map((sl, i) => ({
+        id: `slot_${i + 1}`,
+        label: sl.label,
+        startMinutes: sl.start,
+        endMinutes: sl.end,
+        kind: sl.kind as "delivery" | "collection",
+        capacity: sl.capacity,
+        sortOrder: i,
+      })),
+    );
+    await tx.insert(s.businessHours).values(
+      [0, 1, 2, 3, 4, 5, 6].map((d) => ({
+        dayOfWeek: d,
+        open: true,
+        opensMinutes: d === 0 ? 600 : 540,
+        closesMinutes: d === 0 ? 960 : 1080,
+      })),
+    );
     await tx.insert(s.paymentPolicies).values({
       id: "policy_v1",
       version: 1,
@@ -1097,18 +1083,16 @@ export async function resetAndSeed(db: Database, now = new Date()): Promise<void
           createdAt: end,
         });
         if (done) {
-          await tx
-            .insert(s.paymentTransactions)
-            .values({
-              orderId,
-              type: "refund",
-              method: "mock",
-              amount: grossPaid,
-              providerRef: `mock_refund_${spec.ref.slice(3)}`,
-              note: "Simulated refund.",
-              recordedBy: "Mel (demo owner)",
-              createdAt: end,
-            });
+          await tx.insert(s.paymentTransactions).values({
+            orderId,
+            type: "refund",
+            method: "mock",
+            amount: grossPaid,
+            providerRef: `mock_refund_${spec.ref.slice(3)}`,
+            note: "Simulated refund.",
+            recordedBy: "Mel (demo owner)",
+            createdAt: end,
+          });
         }
         history.push({
           orderId,

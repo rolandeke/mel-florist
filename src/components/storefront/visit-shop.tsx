@@ -59,17 +59,19 @@ export function VisitShop({
         <div className="border-border bg-surface rounded-md border p-6 sm:p-8">
           <h3 className="text-title">How to find us</h3>
           <ol className="mt-5 space-y-4">
-            {siteConfig.directions.map((step, i) => (
-              <li key={step} className="flex gap-4">
-                <span
-                  className="bg-blush font-display text-wine flex size-8 shrink-0 items-center justify-center rounded-full text-lg"
-                  aria-hidden
-                >
-                  {i + 1}
-                </span>
-                <span className="pt-0.5">{step}</span>
-              </li>
-            ))}
+            {(business.directions?.length ? business.directions : siteConfig.directions).map(
+              (step, i) => (
+                <li key={step} className="flex gap-4">
+                  <span
+                    className="bg-blush font-display text-wine flex size-8 shrink-0 items-center justify-center rounded-full text-lg"
+                    aria-hidden
+                  >
+                    {i + 1}
+                  </span>
+                  <span className="pt-0.5">{step}</span>
+                </li>
+              ),
+            )}
           </ol>
         </div>
       </div>

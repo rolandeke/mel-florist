@@ -35,9 +35,11 @@ export function BagDrawer() {
                 <dt>Subtotal</dt>
                 <dd className="font-medium tabular-nums">{formatMoney(quote.subtotal)}</dd>
               </div>
-              <div className="text-muted flex justify-between">
+              <div className="text-muted flex justify-between gap-4">
                 <dt>Minimum payment to secure your order</dt>
-                <dd className="tabular-nums">{formatMoney(quote.deposit.minimumDue)}</dd>
+                <dd className="whitespace-nowrap tabular-nums">
+                  {formatMoney(quote.deposit.minimumDue)}
+                </dd>
               </div>
             </dl>
             <p className="text-muted text-xs">
