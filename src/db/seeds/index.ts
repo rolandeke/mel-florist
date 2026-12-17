@@ -4,7 +4,7 @@
  * All people, prices, zones and reviews here are fictional / illustrative.
  */
 import { createHash } from "node:crypto";
-import { getTableName, is, sql } from "drizzle-orm";
+import { eq, getTableName, is, sql } from "drizzle-orm";
 import { PgTable } from "drizzle-orm/pg-core";
 import type { Database } from "@/db/client";
 import * as s from "@/db/schema";
@@ -42,6 +42,18 @@ const DAY = 24 * 60 * MIN;
 /** Demo-only: predictable guest tracking token so the demo guide can link to seeded orders. */
 export function demoAccessToken(reference: string): string {
   return createHash("sha256").update(`mels-demo-seed-token:${reference}`).digest("base64url");
+}
+
+/** Settings key written by the demo seed; destructive demo commands look for it before wiping a hosted database. */
+export const DEMO_DATABASE_MARKER = "demo_database";
+
+export async function isDemoDatabase(db: Database): Promise<boolean> {
+  const rows = await db
+    .select({ key: s.settings.key })
+    .from(s.settings)
+    .where(eq(s.settings.key, DEMO_DATABASE_MARKER))
+    .limit(1);
+  return rows.length > 0;
 }
 
 export async function isSeeded(db: Database): Promise<boolean> {
@@ -1410,6 +1422,8 @@ export async function resetAndSeed(db: Database, now = new Date()): Promise<void
       },
     ]);
     await tx.insert(s.settings).values([
+      // Marks the database as demonstration data so `demo:reset` may wipe it.
+      { key: DEMO_DATABASE_MARKER, value: true },
       {
         key: "business",
         value: {

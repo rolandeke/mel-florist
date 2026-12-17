@@ -68,6 +68,28 @@ describe("environment configuration", () => {
     );
   });
 
+  it("lets demo mode use a hosted demo database, never the live one", () => {
+    const hosted = {
+      DEMO_DATABASE_URL: "postgres://demo.example.test/db",
+      SESSION_SECRET: LIVE.SESSION_SECRET,
+    };
+    expect(parseEnv(hosted)).toMatchObject({
+      isDemo: true,
+      DEMO_DATABASE_URL: hosted.DEMO_DATABASE_URL,
+    });
+    expect(() => parseEnv({ ...hosted, DATABASE_URL: hosted.DEMO_DATABASE_URL })).toThrow(
+      /must not be the same database/,
+    );
+  });
+
+  it("refuses the public demo session secret once the demo is hosted", () => {
+    expect(() => parseEnv({ VERCEL: "1" })).toThrow(/needs its own SESSION_SECRET/);
+    expect(() => parseEnv({ DEMO_DATABASE_URL: "postgres://demo.example.test/db" })).toThrow(
+      /needs its own SESSION_SECRET/,
+    );
+    expect(parseEnv({ VERCEL: "1", SESSION_SECRET: LIVE.SESSION_SECRET }).isDemo).toBe(true);
+  });
+
   it("rejects an unknown mode", () => {
     expect(() => parseEnv({ APP_MODE: "staging" })).toThrow();
   });

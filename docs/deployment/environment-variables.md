@@ -12,24 +12,25 @@ Rules:
 
 ## Validated by the application
 
-| Variable                               | Default                 |    Required in live     | Secret | Purpose                                                                                |
-| -------------------------------------- | ----------------------- | :---------------------: | :----: | -------------------------------------------------------------------------------------- |
-| `APP_MODE`                             | `demo`                  |                         |        | `demo` or `live`                                                                       |
-| `PAYMENT_MODE`                         | `mock`                  |    must be `monime`     |        | `mock` (simulated) or `monime`                                                         |
-| `NEXT_PUBLIC_APP_URL`                  | `http://localhost:3000` |         set it          |        | Public base URL. Used for payment return URLs, metadata and the secure-cookie decision |
-| `DATABASE_URL`                         | —                       |            ✓            |   ✓    | Postgres connection string. Its presence also blocks demo reset tooling                |
-| `PGLITE_DATA_DIR`                      | `.data/pglite`          |                         |        | Folder for the embedded demo database                                                  |
-| `DEMO_RESET_ON_BOOT`                   | `false`                 |                         |        | `true` wipes and reseeds the demo database whenever the server starts                  |
-| `SESSION_SECRET`                       | demo fallback           |     ✓ (≥ 32 chars)      |   ✓    | Signs session cookies. Demo falls back to a fixed, non-secret value                    |
-| `NEXT_PUBLIC_SUPABASE_URL`             | —                       |            ✓            |        | Supabase project URL (Auth endpoint)                                                   |
-| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | —                       |            ✓            |        | Supabase publishable key                                                               |
-| `SUPABASE_SECRET_KEY`                  | —                       |            ✓            |   ✓    | Required by the start-up check; not yet used by any code                               |
-| `SUPABASE_STORAGE_BUCKET`              | —                       |            ✓            |        | Required by the start-up check; not yet used by any code                               |
-| `MONIME_API_BASE_URL`                  | `https://api.monime.io` |                         |        | Monime API base URL                                                                    |
-| `MONIME_ACCESS_TOKEN`                  | —                       |            ✓            |   ✓    | Monime bearer token                                                                    |
-| `MONIME_SPACE_ID`                      | —                       |            ✓            |        | Monime space identifier                                                                |
-| `MONIME_WEBHOOK_SECRET`                | —                       |            ✓            |   ✓    | Verifies webhook signatures                                                            |
-| `ENABLE_LIVE_PAYMENTS`                 | `false`                 | `true` to take payments |        | Must stay `false` until live payments are explicitly authorised                        |
+| Variable                               | Default                 |    Required in live     | Secret | Purpose                                                                                                               |
+| -------------------------------------- | ----------------------- | :---------------------: | :----: | --------------------------------------------------------------------------------------------------------------------- |
+| `APP_MODE`                             | `demo`                  |                         |        | `demo` or `live`                                                                                                      |
+| `PAYMENT_MODE`                         | `mock`                  |    must be `monime`     |        | `mock` (simulated) or `monime`                                                                                        |
+| `NEXT_PUBLIC_APP_URL`                  | `http://localhost:3000` |         set it          |        | Public base URL. Used for payment return URLs, metadata and the secure-cookie decision                                |
+| `DATABASE_URL`                         | —                       |            ✓            |   ✓    | Postgres connection string. Its presence also blocks demo reset tooling                                               |
+| `DEMO_DATABASE_URL`                    | —                       |                         |   ✓    | Demo mode only: hosted Postgres for a Vercel preview ([hosted demo](hosted-demo.md)). Must differ from `DATABASE_URL` |
+| `PGLITE_DATA_DIR`                      | `.data/pglite`          |                         |        | Folder for the embedded demo database                                                                                 |
+| `DEMO_RESET_ON_BOOT`                   | `false`                 |                         |        | `true` wipes and reseeds the demo database whenever the server starts                                                 |
+| `SESSION_SECRET`                       | demo fallback           |     ✓ (≥ 32 chars)      |   ✓    | Signs session cookies. A local demo falls back to a fixed, non-secret value; a hosted demo must set it                |
+| `NEXT_PUBLIC_SUPABASE_URL`             | —                       |            ✓            |        | Supabase project URL (Auth endpoint)                                                                                  |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | —                       |            ✓            |        | Supabase publishable key                                                                                              |
+| `SUPABASE_SECRET_KEY`                  | —                       |            ✓            |   ✓    | Required by the start-up check; not yet used by any code                                                              |
+| `SUPABASE_STORAGE_BUCKET`              | —                       |            ✓            |        | Required by the start-up check; not yet used by any code                                                              |
+| `MONIME_API_BASE_URL`                  | `https://api.monime.io` |                         |        | Monime API base URL                                                                                                   |
+| `MONIME_ACCESS_TOKEN`                  | —                       |            ✓            |   ✓    | Monime bearer token                                                                                                   |
+| `MONIME_SPACE_ID`                      | —                       |            ✓            |        | Monime space identifier                                                                                               |
+| `MONIME_WEBHOOK_SECRET`                | —                       |            ✓            |   ✓    | Verifies webhook signatures                                                                                           |
+| `ENABLE_LIVE_PAYMENTS`                 | `false`                 | `true` to take payments |        | Must stay `false` until live payments are explicitly authorised                                                       |
 
 Booleans are `true` only for the exact string `true`.
 

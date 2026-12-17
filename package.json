@@ -24,6 +24,8 @@
     "db:migrate": "tsx --conditions=react-server scripts/database/migrate.ts",
     "db:seed": "tsx --conditions=react-server scripts/database/seed.ts",
     "demo:reset": "tsx --conditions=react-server scripts/database/reset.ts",
+    "demo:hosted:setup": "tsx --env-file=.env.hosted-demo --conditions=react-server scripts/database/hosted-setup.ts",
+    "demo:hosted:reset": "tsx --env-file=.env.hosted-demo --conditions=react-server scripts/database/reset.ts",
     "images:prepare": "tsx scripts/images/prepare.ts",
     "check": "pnpm lint && pnpm typecheck && pnpm format:check && pnpm test"
   },

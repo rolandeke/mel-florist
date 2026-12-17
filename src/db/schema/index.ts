@@ -8,6 +8,7 @@ import { sql } from "drizzle-orm";
 import {
   boolean,
   check,
+  customType,
   date,
   index,
   integer,
@@ -837,3 +838,22 @@ export const notifications = pgTable(
   },
   (t) => [index("notifications_order_idx").on(t.orderId)],
 );
+
+/* ───────────────────────── Private uploads ───────────────────────── */
+
+const bytea = customType<{ data: Buffer; driverData: Buffer | Uint8Array }>({
+  dataType: () => "bytea",
+  fromDriver: (value) => Buffer.from(value),
+});
+
+/**
+ * Customer reference photos and completed-arrangement photographs, already
+ * validated and re-encoded to WebP. Kept in the database so a hosted demo (whose
+ * disk is read-only) keeps them, and so they are never publicly addressable:
+ * they are served only through authorised routes.
+ */
+export const privateImages = pgTable("private_images", {
+  key: text("key").primaryKey(),
+  bytes: bytea("bytes").notNull(),
+  createdAt: createdAt(),
+});

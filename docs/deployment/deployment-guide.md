@@ -24,7 +24,7 @@ pnpm start
 
 Requirements: Node.js 22+, pnpm, a writable project folder. Nothing else: the database is an
 embedded Postgres (PGlite) stored at `.data/pglite`, created, migrated and seeded on first use.
-Uploaded photographs are written to `.data/uploads`.
+Uploaded photographs are stored in the database.
 
 For showing the product on a phone, run it on a laptop and open the laptop's address from the
 phone on the same network, or use a phone-sized browser window. See the
@@ -32,13 +32,18 @@ phone on the same network, or use a phone-sized browser window. See the
 
 ## 2. Hosting the private demonstration (possible, with constraints)
 
+**On Vercel (serverless, read-only disk):** use a hosted demo database. Follow
+[hosting the demo on Vercel with Supabase](hosted-demo.md).
+
+**On a single long-running server**, the embedded database works as below.
+
 The demo can run on any host that provides a **single, long-running Node.js process with a
 persistent writable disk**. Constraints that follow from the code:
 
 | Constraint                                                 | Reason                                                         |
 | ---------------------------------------------------------- | -------------------------------------------------------------- |
 | One instance only                                          | PGlite is single-process; rate limits are in memory            |
-| Persistent disk for `.data/`                               | Database and uploads live there                                |
+| Persistent disk for `.data/`                               | The embedded database (and its photos) live there              |
 | Not a serverless or read-only filesystem platform          | Each invocation would get its own empty or unwritable database |
 | Keep it private (access control at the host, unlisted URL) | Demo sign-in details are shown on the sign-in pages by design  |
 | Set `SESSION_SECRET` to a random value                     | Otherwise the public demo fallback secret signs sessions       |

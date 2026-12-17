@@ -55,7 +55,7 @@ See [Supabase](../integrations/supabase.md). **Never connected.**
 ## File storage
 
 - [ ] Private object storage for customer reference photographs and finished-bouquet photographs
-      (today they are written to local disk under `.data/uploads`)
+      (today they are stored in the database's `private_images` table, which suits the demo only)
 - [ ] Access only through authorised server routes or short-lived signed URLs
 - [ ] Deletion and retention rules for uploads
 

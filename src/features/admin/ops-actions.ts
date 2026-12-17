@@ -1,8 +1,5 @@
 "use server";
 
-import { randomUUID } from "node:crypto";
-import { mkdir, writeFile } from "node:fs/promises";
-import path from "node:path";
 import { revalidatePath } from "next/cache";
 import { eq } from "drizzle-orm";
 import { z } from "zod";
@@ -23,8 +20,8 @@ import {
 import type { Permission } from "@/lib/auth/permissions";
 import type { Session } from "@/lib/auth/session";
 import { formatMoney, parseMoneyInput } from "@/lib/money";
+import { storePrivateImage } from "@/lib/uploads";
 import { guarded, UserError, type ActionState } from "./guard";
-import { UPLOAD_ROOT } from "./ops-queries";
 
 /**
  * Server actions for the operations half of the shop manager. Each one checks
@@ -294,7 +291,6 @@ export async function uploadCompletedPhotoAction(_prev: ActionState, formData: F
       throw new UserError("That file could not be read as a photograph.");
     }
 
-    const key = `completed/${randomUUID()}.webp`;
     const db = await getDb();
     const [exists] = await db
       .select({ id: s.orders.id })
@@ -302,12 +298,10 @@ export async function uploadCompletedPhotoAction(_prev: ActionState, formData: F
       .where(eq(s.orders.id, orderId))
       .limit(1);
     if (!exists) throw new UserError("Order not found.");
-    await mkdir(path.join(UPLOAD_ROOT, "completed"), { recursive: true });
-    await writeFile(path.join(UPLOAD_ROOT, key), output, { mode: 0o600 });
-
     await db.transaction(async (tx) => {
       const order = await lockOrder(tx, { id: orderId });
       if (!order) throw new UserError("Order not found.");
+      const key = await storePrivateImage(tx, "completed", output);
       await tx.update(s.orders).set({ completedPhoto: key }).where(eq(s.orders.id, order.id));
       await addHistory(tx, {
         orderId: order.id,

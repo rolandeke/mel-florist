@@ -1,19 +1,19 @@
 import "server-only";
 import { randomUUID } from "node:crypto";
-import { mkdir, readFile, writeFile } from "node:fs/promises";
-import path from "node:path";
+import { eq } from "drizzle-orm";
 import sharp from "sharp";
+import { getDb, schema as s, type DbOrTx } from "@/db/client";
 
 /**
- * Private image storage for customer reference photos. Files live outside
- * `public/` and are only ever served through an authorised route. Uploads are
+ * Private image storage for customer photos. Images are stored in the
+ * database (never under `public/`) and only ever served through an authorised route. Uploads are
  * checked by content (not by file name), size-limited and re-encoded, which
  * also strips metadata such as location.
  *
- * Demo/local storage only: a live deployment needs private object storage
- * (see docs/deployment/production-readiness.md).
+ * Database storage suits the demo's volume; a live shop with many photos would
+ * move them to private object storage (see docs/deployment/production-readiness.md).
  */
-const ROOT = path.join(process.cwd(), ".data", "uploads");
+const KEY_PATTERN = /^(requests|completed)\/[0-9a-f-]{36}\.webp$/;
 export const MAX_UPLOAD_BYTES = 5 * 1024 * 1024;
 
 export class UploadError extends Error {}
@@ -48,20 +48,30 @@ export async function savePrivateImage(
   } catch {
     throw new UploadError("We could not read that image. Please try another photograph.");
   }
-  const name = `${randomUUID()}.webp`;
-  await mkdir(path.join(ROOT, folder), { recursive: true });
-  await writeFile(path.join(ROOT, folder, name), output);
-  return `${folder}/${name}`;
+  return storePrivateImage(await getDb(), folder, output);
+}
+
+/** Stores an already validated and re-encoded WebP image; returns its key. Pass `tx` inside a transaction. */
+export async function storePrivateImage(
+  db: DbOrTx,
+  folder: "requests" | "completed",
+  webp: Buffer,
+): Promise<string> {
+  const key = `${folder}/${randomUUID()}.webp`;
+  await db.insert(s.privateImages).values({ key, bytes: webp });
+  return key;
 }
 
 /** Reads a stored image by the key returned from `savePrivateImage`. Rejects anything that is not such a key. */
 export async function readPrivateImage(key: string): Promise<Buffer | null> {
-  if (!/^(requests|completed)\/[0-9a-f-]{36}\.webp$/.test(key)) return null;
-  try {
-    return await readFile(path.join(ROOT, key));
-  } catch {
-    return null;
-  }
+  if (!KEY_PATTERN.test(key)) return null;
+  const db = await getDb();
+  const [row] = await db
+    .select({ bytes: s.privateImages.bytes })
+    .from(s.privateImages)
+    .where(eq(s.privateImages.key, key))
+    .limit(1);
+  return row?.bytes ?? null;
 }
 
 export function imageResponse(bytes: Buffer | null): Response {

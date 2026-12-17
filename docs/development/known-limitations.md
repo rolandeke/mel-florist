@@ -41,9 +41,9 @@ use are also tracked in [production readiness](../deployment/production-readines
 | ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Demo database       | PGlite is single-process and single-connection: one server instance; stop the server before running database scripts                               |
 | Rate limiting       | In memory, per process; lost on restart; keyed on forwarded headers that an untrusted client could set. Checkout and payment start are not limited |
-| Uploads             | Local disk under `.data/uploads`; not suitable for ephemeral or multi-instance hosting; never cleaned up                                           |
+| Uploads             | Stored in the database (`private_images`); fine for demo volumes, not for a busy live shop; never cleaned up                                       |
 | Headers             | No Content-Security-Policy                                                                                                                         |
-| Sessions            | No revocation list or idle timeout; demo mode uses a public fallback signing secret                                                                |
+| Sessions            | No revocation list or idle timeout; a local demo uses a public fallback signing secret (a hosted demo must set its own)                            |
 | Demo tracking links | Seeded orders use predictable tokens so the demo can link to them                                                                                  |
 | Database            | Status values and some rules are enforced in code, not by database constraints; no row-level security                                              |
 | Reference numbers   | Derived from the current maximum inside the transaction; the unique index is the guard against a clash under concurrency                           |

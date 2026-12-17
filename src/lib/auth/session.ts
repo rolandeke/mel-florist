@@ -41,8 +41,10 @@ export async function createSession(user: Session): Promise<void> {
   (await cookies()).set(COOKIE, token, {
     httpOnly: true,
     sameSite: "lax",
+    // Vercel always serves over HTTPS, even when NEXT_PUBLIC_APP_URL is left at its default.
     secure:
-      process.env.NODE_ENV === "production" && getEnv().NEXT_PUBLIC_APP_URL.startsWith("https"),
+      process.env.NODE_ENV === "production" &&
+      (getEnv().NEXT_PUBLIC_APP_URL.startsWith("https") || Boolean(getEnv().VERCEL)),
     path: "/",
     maxAge: MAX_AGE,
   });

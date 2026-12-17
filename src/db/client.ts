@@ -9,8 +9,11 @@ import * as schema from "./schema";
  * One database handle for the whole server process.
  *  - demo: PGlite (embedded Postgres) persisted on disk, migrated and seeded
  *          automatically on first use.
- *  - live: Supabase Postgres via postgres-js. Migrations are applied with
- *          `pnpm db:migrate`, never implicitly, and nothing is ever seeded.
+ *  - hosted demo (DEMO_DATABASE_URL set, e.g. on Vercel, whose disk is read-only):
+ *          a Postgres such as Supabase via postgres-js. Migrate and seed it
+ *          explicitly with `pnpm db:migrate` and `pnpm db:seed`.
+ *  - live: Supabase Postgres via postgres-js (DATABASE_URL). Migrations are
+ *          applied with `pnpm db:migrate`, never implicitly, and nothing is ever seeded.
  * Both drivers expose the same Drizzle query API; the PGlite type is used as
  * the common static type.
  */
@@ -28,10 +31,12 @@ export const MIGRATIONS_DIR = path.join(process.cwd(), "supabase", "migrations")
 
 async function connect(): Promise<Database> {
   const env = getEnv();
-  if (env.isLive) {
+  const hostedUrl = env.isLive ? env.DATABASE_URL : env.DEMO_DATABASE_URL;
+  if (hostedUrl) {
     const { default: postgres } = await import("postgres");
     const { drizzle } = await import("drizzle-orm/postgres-js");
-    const client = postgres(env.DATABASE_URL!, { max: 10, prepare: false });
+    // prepare:false keeps postgres-js compatible with Supabase's transaction pooler.
+    const client = postgres(hostedUrl, { max: env.isLive ? 10 : 3, prepare: false });
     holder.close = () => client.end();
     return drizzle(client, { schema }) as unknown as Database;
   }

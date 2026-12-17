@@ -1,5 +1,4 @@
 import "server-only";
-import path from "node:path";
 import {
   and,
   asc,
@@ -27,9 +26,6 @@ import { addDays, businessDate } from "@/features/scheduling/domain";
  */
 
 export const PAGE_SIZE = 20;
-
-/** Private uploads live beside the demo database, outside `public/`, and are served only through an authenticated route. */
-export const UPLOAD_ROOT = path.join(process.cwd(), ".data", "uploads");
 
 /** Sums are returned as text so large totals never overflow a 32-bit column cast. */
 const sumText = (expr: SQL) => sql<string>`coalesce(sum(${expr}), 0)::text`;

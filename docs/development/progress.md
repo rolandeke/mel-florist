@@ -8,7 +8,14 @@ Update this file at the end of every phase and before any long pause.
 **All phases 0–10 are complete for the demonstration MVP** (17 December 2026). The handover report
 is `docs/development/handover-report.md`. Next work is the owner review and the production
 readiness checklist in `docs/deployment/production-readiness.md` — nothing further is owed on
-the demo itself. Nothing has been pushed, deployed or charged; live payments stay disabled.
+the demo itself. No real payments have been taken; live payments stay disabled.
+
+**Hosted preview (17 December 2026).** The branch is pushed and PR rolandeke/mel-florist#1 targets
+`develop`. Vercel builds a preview from it automatically. Demo mode can now use a hosted Postgres
+(`DEMO_DATABASE_URL`, e.g. Supabase), since Vercel's disk is read-only; photos are stored in the
+database. **Waiting on the owner of the accounts:** create the Supabase project, fill
+`.env.hosted-demo`, run `pnpm demo:hosted:setup`, and add the Preview variables in Vercel — see
+`docs/deployment/hosted-demo.md`. The hosted path has not yet been run against a real Postgres.
 
 ## Phase checklist
 
