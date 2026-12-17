@@ -1,0 +1,88 @@
+import "server-only";
+import { z } from "zod";
+
+const bool = z
+  .string()
+  .optional()
+  .transform((v) => v === "true");
+
+const schema = z.object({
+  APP_MODE: z.enum(["demo", "live"]).default("demo"),
+  PAYMENT_MODE: z.enum(["mock", "monime"]).default("mock"),
+  NEXT_PUBLIC_APP_URL: z.string().url().default("http://localhost:3000"),
+  DATABASE_URL: z.string().optional(),
+  PGLITE_DATA_DIR: z.string().default(".data/pglite"),
+  DEMO_RESET_ON_BOOT: bool,
+  SESSION_SECRET: z.string().optional(),
+  NEXT_PUBLIC_SUPABASE_URL: z.string().optional(),
+  NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: z.string().optional(),
+  SUPABASE_SECRET_KEY: z.string().optional(),
+  SUPABASE_STORAGE_BUCKET: z.string().optional(),
+  MONIME_API_BASE_URL: z.string().optional(),
+  MONIME_ACCESS_TOKEN: z.string().optional(),
+  MONIME_SPACE_ID: z.string().optional(),
+  MONIME_WEBHOOK_SECRET: z.string().optional(),
+  ENABLE_LIVE_PAYMENTS: bool,
+});
+
+export type AppEnv = z.infer<typeof schema> & { isDemo: boolean; isLive: boolean };
+
+const DEMO_FALLBACK_SECRET = "demo-mode-session-secret-not-for-production-use-0001";
+
+/** Variables that must be present (non-empty) before live mode will start. */
+export const LIVE_REQUIRED = [
+  "DATABASE_URL",
+  "SESSION_SECRET",
+  "NEXT_PUBLIC_SUPABASE_URL",
+  "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY",
+  "SUPABASE_SECRET_KEY",
+  "SUPABASE_STORAGE_BUCKET",
+  "MONIME_ACCESS_TOKEN",
+  "MONIME_SPACE_ID",
+  "MONIME_WEBHOOK_SECRET",
+] as const;
+
+export class ConfigurationError extends Error {}
+
+/** Pure: validates a raw environment object. Exported for tests. */
+export function parseEnv(raw: Record<string, string | undefined>): AppEnv {
+  const cleaned = Object.fromEntries(
+    Object.entries(raw).map(([k, v]) => [k, v === "" ? undefined : v]),
+  );
+  const env = schema.parse(cleaned);
+  const isLive = env.APP_MODE === "live";
+
+  if (isLive) {
+    const missing = LIVE_REQUIRED.filter((k) => !env[k]);
+    if (missing.length > 0) {
+      throw new ConfigurationError(
+        `Live mode cannot start: missing required configuration: ${missing.join(", ")}.`,
+      );
+    }
+    if (env.PAYMENT_MODE !== "monime") {
+      throw new ConfigurationError(
+        "Live mode requires PAYMENT_MODE=monime. Simulated payments are never used in live mode.",
+      );
+    }
+    if ((env.SESSION_SECRET ?? "").length < 32) {
+      throw new ConfigurationError("SESSION_SECRET must be at least 32 characters in live mode.");
+    }
+  } else if (env.PAYMENT_MODE === "monime" && !env.ENABLE_LIVE_PAYMENTS) {
+    throw new ConfigurationError(
+      "PAYMENT_MODE=monime requires ENABLE_LIVE_PAYMENTS=true and Monime credentials.",
+    );
+  }
+
+  return {
+    ...env,
+    SESSION_SECRET: env.SESSION_SECRET || (isLive ? undefined : DEMO_FALLBACK_SECRET),
+    isDemo: !isLive,
+    isLive,
+  };
+}
+
+let cached: AppEnv | undefined;
+export function getEnv(): AppEnv {
+  cached ??= parseEnv(process.env);
+  return cached;
+}

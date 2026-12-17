@@ -1,0 +1,268 @@
+@import "tailwindcss";
+
+/* ------------------------------------------------------------------
+   Mels' Florist design tokens. Components use semantic tokens only.
+   See docs/design/design-system.md
+------------------------------------------------------------------- */
+:root {
+  /* Brand palette */
+  --burgundy: #780f2b;
+  --burgundy-hover: #651026;
+  --wine: #4c1020;
+  --blush: #f4dde2;
+  --blush-soft: #faeef0;
+  --ivory: #fcf9f5;
+  --ivory-deep: #f6efe6;
+  --gold: #c69c52;
+  --gold-deep: #8a6a2c;
+  --green: #49634b;
+  --green-soft: #e6ede5;
+  --charcoal: #292426;
+  --white: #ffffff;
+
+  /* Semantic */
+  --background: var(--ivory);
+  --foreground: var(--charcoal);
+  --primary: var(--burgundy);
+  --primary-hover: var(--burgundy-hover);
+  --primary-foreground: var(--ivory);
+  --secondary: var(--blush);
+  --secondary-foreground: var(--wine);
+  --muted: #6e6266;
+  --muted-surface: var(--ivory-deep);
+  --border: #e6dbd3;
+  --border-strong: #cdbdb4;
+  --accent: var(--gold);
+  --success: var(--green);
+  --success-surface: var(--green-soft);
+  --warning: #8a5a12;
+  --warning-surface: #f8ecd4;
+  --error: #a3261f;
+  --error-surface: #fbe6e3;
+  --focus-ring: #780f2b;
+  --surface: var(--white);
+  --surface-elevated: var(--white);
+
+  --radius-sm: 2px;
+  --radius: 4px;
+  --radius-lg: 8px;
+  --shadow-soft: 0 1px 2px rgb(76 16 32 / 0.05), 0 8px 24px -12px rgb(76 16 32 / 0.18);
+  --container: 1440px;
+  --header-h: 72px;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-surface: var(--muted-surface);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-accent: var(--accent);
+  --color-accent-deep: var(--gold-deep);
+  --color-success: var(--success);
+  --color-success-surface: var(--success-surface);
+  --color-warning: var(--warning);
+  --color-warning-surface: var(--warning-surface);
+  --color-error: var(--error);
+  --color-error-surface: var(--error-surface);
+  --color-surface: var(--surface);
+  --color-wine: var(--wine);
+  --color-blush: var(--blush);
+  --color-blush-soft: var(--blush-soft);
+  --color-ivory: var(--ivory);
+  --color-ivory-deep: var(--ivory-deep);
+
+  --font-display: var(--font-cormorant), "Cormorant Garamond", Georgia, serif;
+  --font-sans: var(--font-dm-sans), "DM Sans", system-ui, sans-serif;
+  --font-script: var(--font-allura), "Allura", cursive;
+
+  --radius-sm: var(--radius-sm);
+  --radius-md: var(--radius);
+  --radius-lg: var(--radius-lg);
+  --shadow-soft: var(--shadow-soft);
+
+  --text-hero: clamp(2.6rem, 1.4rem + 5.4vw, 5.75rem);
+  --text-section: clamp(1.95rem, 1.35rem + 2.6vw, 3.5rem);
+  --text-title: clamp(1.4rem, 1.2rem + 0.8vw, 2rem);
+  --text-eyebrow: 0.78rem;
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    scroll-behavior: smooth;
+  }
+  body {
+    background: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-sans);
+    font-size: 1rem;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: clip;
+  }
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+    font-weight: 500;
+    line-height: 1.08;
+    letter-spacing: -0.01em;
+    color: var(--wine);
+    text-wrap: balance;
+  }
+  p {
+    text-wrap: pretty;
+  }
+  :focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 3px;
+    border-radius: 2px;
+  }
+  ::selection {
+    background: var(--blush);
+    color: var(--wine);
+  }
+  button,
+  [role="button"],
+  summary {
+    cursor: pointer;
+  }
+  input,
+  select,
+  textarea {
+    font: inherit;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+@layer components {
+  .container-page {
+    width: 100%;
+    max-width: var(--container);
+    margin-inline: auto;
+    padding-inline: clamp(1rem, 4vw, 3.5rem);
+  }
+  .eyebrow {
+    font-family: var(--font-sans);
+    font-size: var(--text-eyebrow);
+    font-weight: 500;
+    letter-spacing: 0.32em;
+    text-transform: uppercase;
+    color: var(--burgundy);
+  }
+  .display-italic {
+    font-family: var(--font-display);
+    font-style: italic;
+    font-weight: 500;
+  }
+  .link-underline {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 44px;
+    color: var(--burgundy);
+    font-weight: 500;
+    background-image: linear-gradient(currentColor, currentColor);
+    background-size: 100% 1px;
+    background-position: 0 calc(100% - 10px);
+    background-repeat: no-repeat;
+    transition: background-size 0.25s ease;
+  }
+  .link-underline:hover {
+    background-size: 40% 1px;
+  }
+  .field-input {
+    width: 100%;
+    min-height: 48px;
+    padding: 0.7rem 0.9rem;
+    background: var(--surface);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius);
+    color: var(--foreground);
+    transition:
+      border-color 0.15s ease,
+      box-shadow 0.15s ease;
+  }
+  .field-input:focus {
+    outline: none;
+    border-color: var(--burgundy);
+    box-shadow: 0 0 0 3px rgb(120 15 43 / 0.14);
+  }
+  .field-input[aria-invalid="true"] {
+    border-color: var(--error);
+  }
+  .paper {
+    background:
+      radial-gradient(120% 80% at 20% 0%, rgb(255 255 255 / 0.9), transparent 60%),
+      linear-gradient(180deg, #fffdf9, #f8f1e7);
+    box-shadow:
+      0 1px 0 rgb(255 255 255 / 0.8) inset,
+      0 18px 40px -22px rgb(76 16 32 / 0.35),
+      0 2px 6px rgb(76 16 32 / 0.08);
+  }
+  .no-scrollbar {
+    scrollbar-width: none;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@utility pb-safe {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: #fff;
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes sheet-in-right {
+  from {
+    transform: translateX(100%);
+  }
+}
+@keyframes sheet-in-left {
+  from {
+    transform: translateX(-100%);
+  }
+}
+@keyframes sheet-in-bottom {
+  from {
+    transform: translateY(100%);
+  }
+}
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}

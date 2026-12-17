@@ -66,3 +66,6 @@ supabase/.branches/
 tmp/
 temp/
 .cache/
+
+# Local demo database
+.data/
