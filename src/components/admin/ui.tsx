@@ -45,9 +45,9 @@ export function Panel({
   padded?: boolean;
 }) {
   return (
-    <section className={cn("border-border bg-surface rounded-lg border", className)}>
+    <section className={cn("border-border bg-surface min-w-0 rounded-lg border", className)}>
       {(title || action) && (
-        <div className="border-border flex items-center justify-between gap-3 border-b px-5 py-3.5">
+        <div className="border-border flex flex-wrap items-center justify-between gap-x-3 gap-y-1 border-b px-5 py-3.5">
           {title && <h2 className="font-display text-2xl italic">{title}</h2>}
           {action}
         </div>

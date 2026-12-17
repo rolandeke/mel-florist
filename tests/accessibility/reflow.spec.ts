@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { addBouquetToBag, BOUQUET } from "../e2e/support/app";
+import { addBouquetToBag, AUTH, BOUQUET } from "../e2e/support/app";
 
 /**
  * WCAG 1.4.10 Reflow: at 320 CSS pixels wide a page must not need horizontal
@@ -66,4 +66,32 @@ test.describe("Pages reflow at 320px without horizontal scrolling", () => {
     await expect(page.getByRole("group", { name: "Collection time" })).toBeVisible();
     await expectNoHorizontalScroll(page, "checkout: date and time");
   });
+});
+
+/** The owner runs the shop from a phone, so every dashboard page must fit one too. */
+test.describe("Shop manager pages reflow on a 390px phone", () => {
+  test.use({ storageState: AUTH.Owner, viewport: { width: 390, height: 844 } });
+  for (const path of [
+    "/admin",
+    "/admin/orders",
+    "/admin/orders/order_mf-1024",
+    "/admin/custom-orders",
+    "/admin/deliveries",
+    "/admin/payments",
+    "/admin/refunds",
+    "/admin/reports",
+    "/admin/products",
+    "/admin/inventory",
+    "/admin/customers",
+    "/admin/settings/payments",
+    "/admin/settings/delivery",
+    "/admin/audit-logs",
+    "/admin/demo",
+  ]) {
+    test(path, async ({ page }) => {
+      await page.goto(path);
+      await expect(page.getByRole("heading", { level: 1 }).first()).toBeVisible();
+      await expectNoHorizontalScroll(page, path);
+    });
+  }
 });

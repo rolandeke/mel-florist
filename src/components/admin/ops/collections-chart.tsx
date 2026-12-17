@@ -33,30 +33,34 @@ function axisStep(maxMinor: number): number {
 export function CollectionsChart({ days }: { days: DayCollections[] }) {
   const max = Math.max(0, ...days.flatMap((d) => [d.received, d.refunded]));
   const tableId = "collections-table";
+  // Tables ignore the 1px width of sr-only, so the wrapper does the hiding;
+  // otherwise the table's full width still widens the page on phones.
   const table = (
-    <table id={tableId} className="sr-only">
-      <caption>Payments received, refunds and net collections for the last seven days</caption>
-      <thead>
-        <tr>
-          <th scope="col">Day</th>
-          <th scope="col">Payments received</th>
-          <th scope="col">Refunds</th>
-          <th scope="col">Net collections</th>
-        </tr>
-      </thead>
-      <tbody>
-        {days.map((d) => (
-          <tr key={d.date}>
-            <th scope="row">
-              {weekday.format(asDate(d.date))} {dayMonth.format(asDate(d.date))}
-            </th>
-            <td>{formatMoney(d.received)}</td>
-            <td>{formatMoney(d.refunded)}</td>
-            <td>{formatMoney(d.received - d.refunded)}</td>
+    <div className="sr-only">
+      <table id={tableId}>
+        <caption>Payments received, refunds and net collections for the last seven days</caption>
+        <thead>
+          <tr>
+            <th scope="col">Day</th>
+            <th scope="col">Payments received</th>
+            <th scope="col">Refunds</th>
+            <th scope="col">Net collections</th>
           </tr>
-        ))}
-      </tbody>
-    </table>
+        </thead>
+        <tbody>
+          {days.map((d) => (
+            <tr key={d.date}>
+              <th scope="row">
+                {weekday.format(asDate(d.date))} {dayMonth.format(asDate(d.date))}
+              </th>
+              <td>{formatMoney(d.received)}</td>
+              <td>{formatMoney(d.refunded)}</td>
+              <td>{formatMoney(d.received - d.refunded)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
   );
 
   if (max === 0) {

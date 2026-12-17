@@ -143,48 +143,46 @@ These are targets configured in the tool, not reported figures.
 6. Manual checks from [test scenarios](test-scenarios.md)
 7. Record everything below
 
-## Results (to be filled from the latest run)
+## Results (latest run)
 
-> **Not yet recorded.** Do not copy figures from memory or from an earlier commit. Fill this in
-> from the output of an actual run on the commit named.
+Recorded from actual runs on 17 December 2026 on branch `feature/mels-florist-mvp`, from commit
+`da32e18` onwards; nothing here is copied from an earlier report.
 
-| Field            | Value |
-| ---------------- | ----- |
-| Commit           |       |
-| Date             |       |
-| Run by           |       |
-| Node.js / pnpm   |       |
-| Operating system |       |
+| Field            | Value                                                                     |
+| ---------------- | ------------------------------------------------------------------------- |
+| Commit           | `da32e18` (code under test)                                               |
+| Date             | 17 December 2026                                                          |
+| Node.js / pnpm   | 22.18.0 / 12.29.0                                                         |
+| Operating system | macOS 27.2                                                                |
+| Browser          | Installed Google Chrome (Playwright's bundled Chromium is not downloaded) |
 
-| Check                | Command                                | Result | Notes |
-| -------------------- | -------------------------------------- | ------ | ----- |
-| Lint                 | `pnpm lint`                            |        |       |
-| Type check           | `pnpm typecheck`                       |        |       |
-| Formatting           | `pnpm format:check`                    |        |       |
-| Unit tests           | `pnpm test`                            |        |       |
-| Integration tests    | `pnpm test:integration`                |        |       |
-| Coverage thresholds  | `pnpm test:coverage`                   |        |       |
-| Production build     | `pnpm build`                           |        |       |
-| End-to-end (desktop) | `pnpm test:e2e`                        |        |       |
-| End-to-end (phone)   | `playwright test --project=e2e-mobile` |        |       |
-| Accessibility (axe)  | `pnpm test:accessibility`              |        |       |
+| Check               | Command                   | Result                        | Notes                                                                                              |
+| ------------------- | ------------------------- | ----------------------------- | -------------------------------------------------------------------------------------------------- |
+| Lint                | `pnpm lint`               | Pass                          | Run as part of `pnpm check`                                                                        |
+| Type check          | `pnpm typecheck`          | Pass                          |                                                                                                    |
+| Formatting          | `pnpm format:check`       | Pass                          |                                                                                                    |
+| Unit tests          | `pnpm test`               | 246 passed, 0 failed          |                                                                                                    |
+| Integration tests   | `pnpm test:integration`   | 250 passed, 0 failed          | Isolated in-memory PGlite per file, real migrations and seed                                       |
+| Coverage thresholds | `pnpm test:coverage`      | 496 passed; thresholds met    | 97.5% lines, 93.0% branches over the measured folders                                              |
+| Production build    | `pnpm build`              | Pass                          |                                                                                                    |
+| End-to-end          | `pnpm test:e2e`           | 27 passed, 0 failed (1.4 min) | 2 setup + 23 desktop + 2 phone (390×844) journeys                                                  |
+| Accessibility (axe) | `pnpm test:accessibility` | 53 passed, 0 failed (58 s)    | No serious or critical axe violations; keyboard tests; 320px storefront and 390px dashboard reflow |
 
-| Coverage (from the run)           | Lines | Branches |
-| --------------------------------- | ----- | -------- |
-| `src/lib/money/**`                |       |          |
-| `src/features/deposits/domain/**` |       |          |
-| `src/features/orders/domain/**`   |       |          |
-| `src/features/payments/domain/**` |       |          |
+| Coverage (from the run)             | Lines | Branches |
+| ----------------------------------- | ----- | -------- |
+| `src/lib/money/**`                  | 100%  | 100%     |
+| `src/features/deposits/domain/**`   | 100%  | 100%     |
+| `src/features/orders/domain/**`     | 100%  | 100%     |
+| `src/features/payments/domain/**`   | 100%  | 100%     |
+| `src/features/orders/services/**`   | 94.2% | 88.3%    |
+| `src/features/payments/services/**` | 95.1% | 88.3%    |
+| `src/features/checkout/**`          | 96.5% | 88.9%    |
 
-| Manual check                                     | Device / width | Result | Notes |
-| ------------------------------------------------ | -------------- | ------ | ----- |
-| Visual pass, storefront                          |                |        |       |
-| Visual pass, dashboard                           |                |        |       |
-| Keyboard-only journey                            |                |        |       |
-| Screen-reader journey                            |                |        |       |
-| 200% zoom and 320px reflow                       |                |        |       |
-| Performance measurement (tool, page, conditions) |                |        |       |
-
-Known failures and follow-ups:
-
-- _None recorded yet._
+| Manual check                          | Device / width        | Result           | Notes                                                                                                               |
+| ------------------------------------- | --------------------- | ---------------- | ------------------------------------------------------------------------------------------------------------------- |
+| Visual pass, storefront               | 320, 375, 768, 1440px | Pass             | Screenshots in `screenshots/`; stepper overlap at 320px found and fixed                                             |
+| Visual pass, dashboard                | 390, 768, 1440px      | Pass             | All 28 pages checked for overflow at 390px; two overview overflows found and fixed; 15 pages now in the reflow test |
+| Keyboard-only journey                 | Desktop               | Automated only   | `tests/accessibility/keyboard.spec.ts`                                                                              |
+| Screen-reader journey                 | —                     | Not done         | Needs a manual VoiceOver/TalkBack pass                                                                              |
+| 200% zoom and 320px reflow            | 320px                 | Pass (automated) | 200% zoom not checked by hand                                                                                       |
+| Performance (Lighthouse / Web Vitals) | —                     | Not measured     | No figures are claimed                                                                                              |
