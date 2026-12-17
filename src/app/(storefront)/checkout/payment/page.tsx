@@ -86,6 +86,10 @@ export default async function PaymentPage({
               <time dateTime={expires.toISOString()}>
                 {new Intl.DateTimeFormat("en-GB", {
                   timeZone: "UTC",
+                  // Name the day when the hold runs past today, so "6:38 am" is never ambiguous.
+                  ...(expires.toISOString().slice(0, 10) === new Date().toISOString().slice(0, 10)
+                    ? {}
+                    : { weekday: "long" }),
                   hour: "numeric",
                   minute: "2-digit",
                   hour12: true,

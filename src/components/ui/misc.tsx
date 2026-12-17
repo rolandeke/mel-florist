@@ -115,9 +115,10 @@ export function Steps({ steps, current }: { steps: string[]; current: number }) 
             </span>
             <span
               className={cn(
-                "truncate text-sm",
+                "text-sm",
                 state === "upcoming" ? "text-muted" : "text-wine font-medium",
-                state !== "current" && "hidden sm:inline",
+                // On narrow screens only the current step is named, and never clipped.
+                state === "current" ? "shrink-0 whitespace-nowrap" : "hidden truncate sm:inline",
               )}
             >
               {label}

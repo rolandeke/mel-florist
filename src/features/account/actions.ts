@@ -77,14 +77,12 @@ export async function addAddressAction(
     .from(s.customerAddresses)
     .where(eq(s.customerAddresses.customerId, customer.id));
   if (existing.length >= 10) return { ok: false, message: "You can save up to 10 addresses." };
-  await db
-    .insert(s.customerAddresses)
-    .values({
-      customerId: customer.id,
-      ...parsed.data,
-      phone: parsed.data.phone || null,
-      landmark: parsed.data.landmark || null,
-    });
+  await db.insert(s.customerAddresses).values({
+    customerId: customer.id,
+    ...parsed.data,
+    phone: parsed.data.phone || null,
+    landmark: parsed.data.landmark || null,
+  });
   revalidatePath("/account/addresses");
   return { ok: true, message: "Address saved." };
 }

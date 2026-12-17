@@ -108,16 +108,14 @@ export async function registerAction(
         passwordHash: hashPassword(parsed.data.password),
       })
       .returning();
-    await tx
-      .insert(s.customers)
-      .values({
-        userId: u!.id,
-        name: parsed.data.name,
-        phone: parsed.data.phone,
-        whatsapp: parsed.data.phone,
-        email: parsed.data.email,
-        notifyEmail: true,
-      });
+    await tx.insert(s.customers).values({
+      userId: u!.id,
+      name: parsed.data.name,
+      phone: parsed.data.phone,
+      whatsapp: parsed.data.phone,
+      email: parsed.data.email,
+      notifyEmail: true,
+    });
     return u!;
   });
   await createSession({ userId: user.id, name: user.name, email: user.email, role: "customer" });

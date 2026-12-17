@@ -16,14 +16,20 @@ const LINKS = [
   { href: "/account/profile", label: "Details" },
 ];
 
+/** First name with a full stop; a name that starts with an initial ("K. Sesay") is used whole. */
+function greetingName(name: string): string {
+  const first = name.trim().split(/\s+/)[0] ?? "";
+  return first.replace(/\./g, "").length > 1
+    ? `${first}.`
+    : `${name.trim()}.`.replace(/\.\.$/, ".");
+}
+
 export default async function AccountLayout({ children }: { children: React.ReactNode }) {
   const { customer } = await requireCustomer();
   return (
     <div className="container-page py-8 lg:py-14">
       <p className="eyebrow mb-2">Your account</p>
-      <p className="font-display text-wine text-3xl italic">
-        Hello, {customer.name.split(" ")[0]}.
-      </p>
+      <p className="font-display text-wine text-3xl italic">Hello, {greetingName(customer.name)}</p>
       <nav
         aria-label="Account"
         className="no-scrollbar border-border -mx-4 mt-5 flex gap-1 overflow-x-auto border-b px-4 sm:mx-0 sm:px-0"

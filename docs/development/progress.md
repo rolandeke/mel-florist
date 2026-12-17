@@ -59,3 +59,28 @@ _None yet._
 ## Next implementation steps
 
 See "Continuation point".
+
+## Continuation point — 17 December 2026 (session stopped at usage limit)
+
+Supersedes the "Phase 1 next" note above.
+
+**Built and committed (73b051a + follow-up):** Phases 1–8 — storefront, catalogue, bag, checkout, deposits,
+simulated payments, tracking, balance payment, flower finder, bouquet builder, Florist's Choice requests and
+quotations, customer accounts, full owner dashboard, content pages. `pnpm typecheck`, `pnpm lint`,
+`pnpm test` (81 unit tests) and `pnpm build` passed at 73b051a.
+
+**Verified by hand in the browser (375px):** guest checkout with deposit; admin confirm → prepare → ready →
+offline balance; builder → bag (70% rule); finder; custom request → quotation → accept → payment page;
+customer account (own orders only; another customer's order returns 404).
+
+**Not verified:** pay-balance online, failed/cancelled payment outcomes, delivery checkout, review form,
+photo upload, most admin saves (settings, catalogue, inventory, refunds), staff-role denial, desktop/tablet
+visual pass, accessibility, performance.
+
+**In flight when the session stopped (uncommitted, incomplete, unreviewed):** integration/unit tests under
+`tests/`, Playwright + axe suites under `tests/e2e` and `tests/accessibility`, and the documentation set under
+`docs/`, `README.md`, `CHANGELOG.md`, `.env.example`. Review each before committing; run the suites first.
+
+**Next:** finish and run those three; fix what they find; screenshots at 390/768/1440; `pnpm check` and
+`pnpm build`; `pnpm demo:reset` with the dev server stopped (the demo database holds test orders MF-1035,
+MF-1036 and request CR-206); final handover report (spec §43).
