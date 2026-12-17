@@ -218,3 +218,25 @@ export async function expireOverdueOrders(now = new Date()): Promise<number> {
   }
   return count;
 }
+
+const SWEEP_INTERVAL_MS = 60_000;
+const sweepState = globalThis as unknown as { __melsLastExpirySweep?: number };
+
+/**
+ * Expires unpaid orders whose payment window has closed, at most once a minute.
+ * There is no background scheduler, so this runs opportunistically from the
+ * places that need accurate stock and slot capacity (availability, placing an
+ * order, starting a payment, the dashboard). Must never be called inside a
+ * transaction: it opens its own. Failures are swallowed so a sweep can never
+ * break the request that triggered it; the next one retries.
+ */
+export async function sweepExpiredOrders(now = new Date()): Promise<void> {
+  const last = sweepState.__melsLastExpirySweep ?? 0;
+  if (now.getTime() - last < SWEEP_INTERVAL_MS) return;
+  sweepState.__melsLastExpirySweep = now.getTime();
+  try {
+    await expireOverdueOrders(now);
+  } catch {
+    sweepState.__melsLastExpirySweep = last;
+  }
+}

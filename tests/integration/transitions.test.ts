@@ -2,7 +2,11 @@ import { eq } from "drizzle-orm";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { schema as s } from "@/db/client";
 import type { OrderStatus } from "@/features/orders/domain/types";
-import { expireOverdueOrders, transitionOrder } from "@/features/orders/services/transitions";
+import {
+  expireOverdueOrders,
+  sweepExpiredOrders,
+  transitionOrder,
+} from "@/features/orders/services/transitions";
 import {
   recordOfflinePayment,
   requestRefund,
@@ -564,6 +568,17 @@ describe("expiring unpaid orders", () => {
       status: "EXPIRED",
       flaggedForReview: false,
     });
+  });
+
+  it("sweeps overdue orders on demand, but at most once a minute", async () => {
+    const first = await delivery();
+    await sweepExpiredOrders(LATER);
+    expect((await getOrder(db(), first)).status).toBe("EXPIRED");
+    const second = await delivery();
+    await sweepExpiredOrders(new Date(LATER.getTime() + 30_000));
+    expect((await getOrder(db(), second)).status).toBe("AWAITING_PAYMENT");
+    await sweepExpiredOrders(new Date(LATER.getTime() + 61_000));
+    expect((await getOrder(db(), second)).status).toBe("EXPIRED");
   });
 
   it("is safe to run again: nothing is expired or released twice", async () => {

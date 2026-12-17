@@ -3,6 +3,7 @@ import { ADMIN_NAV } from "@/components/admin/nav";
 import { AdminShell } from "@/components/admin/shell";
 import { getEnv } from "@/config/env";
 import { logoutAction } from "@/features/auth/actions";
+import { sweepExpiredOrders } from "@/features/orders/services/transitions";
 import { can } from "@/lib/auth/permissions";
 import { requireAdminPage } from "@/lib/auth/session";
 
@@ -15,6 +16,8 @@ export const dynamic = "force-dynamic";
 /** Every admin page sits behind this guard; each page and action also checks its own permission. */
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
   const session = await requireAdminPage();
+  // Keeps "awaiting payment" counts and held stock honest without a scheduler.
+  await sweepExpiredOrders();
   const demo = getEnv().isDemo;
   const nav = ADMIN_NAV.map((g) => ({
     ...g,

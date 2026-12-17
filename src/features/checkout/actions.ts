@@ -1,5 +1,7 @@
 "use server";
 
+import { sweepExpiredOrders } from "@/features/orders/services/transitions";
+
 import { redirect } from "next/navigation";
 import {
   findAuthorisedOrder,
@@ -22,6 +24,7 @@ export async function quoteAction(input: QuoteInput): Promise<Quote | null> {
 
 /** Bookable days and times for the bag as it stands (lead time and zone rules applied). */
 export async function scheduleAction(input: QuoteInput): Promise<DayAvailability[]> {
+  await sweepExpiredOrders();
   const parsed = quoteInputSchema.safeParse(input);
   if (!parsed.success) return [];
   const quote = await quoteCart(parsed.data);
@@ -32,6 +35,7 @@ export async function scheduleAction(input: QuoteInput): Promise<DayAvailability
 export async function placeOrderAction(
   input: CheckoutInput,
 ): Promise<Exclude<PlaceOrderResult, { ok: true }> | { ok: true; reference: string }> {
+  await sweepExpiredOrders();
   const session = await getSession();
   const result = await placeOrder(input, {
     userId: session?.role === "customer" ? session.userId : null,
@@ -46,6 +50,7 @@ export async function startPaymentAction(
   ref: { reference: string } | { token: string },
   amount: number,
 ): Promise<{ ok: false; message: string }> {
+  await sweepExpiredOrders();
   const order =
     "token" in ref
       ? await findOrderByToken(ref.token)
