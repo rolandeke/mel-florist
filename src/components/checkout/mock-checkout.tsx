@@ -34,7 +34,8 @@ export function MockCheckout({
   const run = (outcome: string) =>
     start(async () => {
       const r = await mockCheckoutAction(sessionId, attemptReference, outcome);
-      if (r?.message) setError(r.message);
+      if (r.returnUrl) window.location.assign(r.returnUrl);
+      else if (r.message) setError(r.message);
     });
   return (
     <div>
