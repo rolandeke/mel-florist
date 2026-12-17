@@ -1,0 +1,68 @@
+
+# Dependencies
+node_modules/
+.pnp
+.pnp.*
+
+# Next.js
+.next/
+out/
+build/
+dist/
+
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# Deployment
+.vercel/
+
+# Testing
+coverage/
+playwright-report/
+test-results/
+.playwright/
+
+# Logs
+*.log
+npm-debug.log*
+pnpm-debug.log*
+yarn-debug.log*
+
+# Operating system
+.DS_Store
+Thumbs.db
+
+# IDE
+.idea/
+.vscode/
+
+# TypeScript
+*.tsbuildinfo
+next-env.d.ts
+
+# Database
+*.sqlite
+*.sqlite3
+*.db
+
+# Local Supabase
+supabase/.temp/
+supabase/.branches/
+
+# Original reference materials
+/mels reference images/
+
+# Private credentials
+*.pem
+*.key
+*.p12
+
+# Claude local configuration
+.claude/settings.local.json
+
+# Temporary files
+tmp/
+temp/
+.cache/
