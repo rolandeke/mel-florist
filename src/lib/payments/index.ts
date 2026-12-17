@@ -1,5 +1,5 @@
 import "server-only";
-import { getEnv } from "@/config/env";
+import { getEnv, type AppEnv } from "@/config/env";
 import { MockPaymentProvider } from "./mock";
 import { MonimePaymentProvider } from "./monime";
 import type { PaymentProvider } from "./types";
@@ -11,6 +11,14 @@ let provider: PaymentProvider | undefined;
  * resolve to Monime: env validation refuses to start otherwise, and the guard
  * here is a second line of defence against a simulated success in production.
  */
+/**
+ * False while the shop runs live with online payment still switched off
+ * (ENABLE_LIVE_PAYMENTS is not "true"): orders cannot be paid for online yet.
+ */
+export function onlinePaymentsOpen(env: AppEnv = getEnv()): boolean {
+  return env.PAYMENT_MODE === "monime" ? env.ENABLE_LIVE_PAYMENTS : !env.isLive;
+}
+
 export function getPaymentProvider(): PaymentProvider {
   if (provider) return provider;
   const env = getEnv();

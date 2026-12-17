@@ -22,6 +22,7 @@ interface Props {
   ribbons: RibbonView[];
   extras: ExtraView[];
   depositPercent: number;
+  demo: boolean;
 }
 
 const MIN_STEMS = 3;
@@ -29,7 +30,7 @@ const MAX_STEMS = 40;
 const STEP_LABELS = ["Flowers", "Wrap", "Extras", "Review"];
 const key = (flower: string, colour: string) => `${flower}|${colour}`;
 
-export function BouquetBuilder({ flowers, wraps, ribbons, extras, depositPercent }: Props) {
+export function BouquetBuilder({ flowers, wraps, ribbons, extras, depositPercent, demo }: Props) {
   const router = useRouter();
   const hydrated = useHydrated();
   const add = useCartStore((s) => s.add);
@@ -185,7 +186,7 @@ export function BouquetBuilder({ flowers, wraps, ribbons, extras, depositPercent
         </div>
       </dl>
       <p className="text-muted mt-3 text-xs">
-        An estimate — the price is confirmed in your bag. Demonstration prices.
+        An estimate — the price is confirmed in your bag.{demo && " Demonstration prices."}
       </p>
     </aside>
   );

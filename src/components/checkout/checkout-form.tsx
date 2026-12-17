@@ -31,6 +31,7 @@ interface Props {
   prefill: { name: string; phone: string; whatsapp: string; email: string } | null;
   shopAddress: string;
   refundPolicy: string;
+  demo: boolean;
 }
 
 type Errors = Record<string, string>;
@@ -100,7 +101,7 @@ export function CheckoutForm(props: Props) {
   return <CheckoutFormInner {...props} />;
 }
 
-function CheckoutFormInner({ zones, prefill, shopAddress, refundPolicy }: Props) {
+function CheckoutFormInner({ zones, prefill, shopAddress, refundPolicy, demo }: Props) {
   const router = useRouter();
   const hydrated = true;
   const [draft] = useState(readDraft);
@@ -556,7 +557,11 @@ function CheckoutFormInner({ zones, prefill, shopAddress, refundPolicy }: Props)
                   label="Delivery area"
                   htmlFor={fid("zoneSlug")}
                   error={err("zoneSlug")}
-                  hint="Demonstration areas and fees — coverage is confirmed by the shop."
+                  hint={
+                    demo
+                      ? "Demonstration areas and fees — coverage is confirmed by the shop."
+                      : undefined
+                  }
                   className="sm:col-span-2"
                 >
                   <Select

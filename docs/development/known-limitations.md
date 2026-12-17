@@ -78,7 +78,7 @@ checked by hand are listed in [progress](progress.md).
   anywhere in `src`; animation is CSS-based and forms use native form actions.
 - Several variables in `.env.example` are not read by the application
   (see [environment variables](../deployment/environment-variables.md)).
-- `SUPABASE_SECRET_KEY` and `SUPABASE_STORAGE_BUCKET` are required to start live mode but unused.
+- Live sign-in (Supabase Auth password grant) and `pnpm live:staff` have not yet been run against a real Supabase project.
 - Services query the database directly through Drizzle; there is no separate repository layer.
 
 ## Recorded during final QA
