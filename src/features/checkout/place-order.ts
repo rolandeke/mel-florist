@@ -1,6 +1,7 @@
 import "server-only";
 import { eq, sql } from "drizzle-orm";
 import { getDb, schema as s, type Tx } from "@/db/client";
+import { claimPromotion } from "@/features/promotions/service";
 import type { PolicySnapshot } from "@/features/deposits/domain/types";
 import { OutOfStockError, reserveStock } from "@/features/inventory/service";
 import { recordNotification } from "@/features/notifications/service";
@@ -71,6 +72,8 @@ export async function upsertCustomer(
  * deposit are all recomputed here; stock is reserved in the same transaction.
  * No payment is taken at this point and the order cannot be confirmed yet.
  */
+const promoError = (message: string): Record<string, string> => ({ promoCode: message });
+
 export async function placeOrder(
   raw: CheckoutInput,
   opts: { userId?: string | null } = {},
@@ -113,11 +116,20 @@ export async function placeOrder(
           quote,
         };
       }
+      if (input.promoCode && !quote.promo?.ok) {
+        // The customer expected a discount: never place the order at a different total silently.
+        const message = quote.promo?.message ?? "This code is not valid.";
+        return { ok: false as const, message, fieldErrors: promoError(message), quote };
+      }
       const ctx = await loadSchedulingContext({ db: tx, now, zoneSameDay: quote.zone?.sameDay });
       const slot = validateSlot(ctx, input.fulfilment, input.date, input.slotId, quote.leadHours);
       if (!slot.ok)
         return { ok: false as const, message: slot.message, fieldErrors: { slotId: slot.message } };
 
+      if (quote.promo?.ok && !(await claimPromotion(tx, quote.promo.code, now))) {
+        const message = "This code has just been fully redeemed. Remove it to continue.";
+        return { ok: false as const, message, fieldErrors: promoError(message) };
+      }
       const reference = await nextReference(tx, "MF");
       const token = generateAccessToken();
       const customerId = await upsertCustomer(tx, input.purchaser, opts.userId);
@@ -217,12 +229,6 @@ export async function placeOrder(
         for (const [sku, q] of Object.entries(l.needs)) needs[sku] = (needs[sku] ?? 0) + q;
       await reserveStock(tx, orderId, needs, expiresAt);
 
-      if (quote.promo?.ok) {
-        await tx
-          .update(s.promotions)
-          .set({ usedCount: sql`${s.promotions.usedCount} + 1` })
-          .where(eq(s.promotions.code, quote.promo.code));
-      }
       await addHistory(tx, {
         orderId,
         from: null,
