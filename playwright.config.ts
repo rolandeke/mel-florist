@@ -70,6 +70,11 @@ export default defineConfig({
       APP_MODE: "demo",
       PAYMENT_MODE: "mock",
       PGLITE_DATA_DIR: ".data/pglite-e2e",
+      // Always the embedded test database: an empty value here wins over any
+      // DEMO_DATABASE_URL or DATABASE_URL in .env.local, so tests never write
+      // to a hosted demo (such as the client's site).
+      DEMO_DATABASE_URL: "",
+      DATABASE_URL: "",
       DEMO_RESET_ON_BOOT: "true",
       SESSION_SECRET: "e2e-only-session-secret-not-for-production-use",
       NEXT_PUBLIC_APP_URL: baseURL,

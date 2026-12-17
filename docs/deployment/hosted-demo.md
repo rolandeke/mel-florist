@@ -80,6 +80,14 @@ Keep **Vercel Deployment Protection** on for previews, so only your Vercel team 
 client's production address is public: the sign-in pages show the demo logins by design, and
 `noindex` is not access control.
 
+### Keep hosted settings out of `.env.local`
+
+Next.js reads `.env.local` for every local run. If it contains `DEMO_DATABASE_URL` (for example
+after `vercel env pull`), `pnpm dev` and `pnpm start` on your machine write to that hosted
+database, which the client's site may share. Keep hosted settings only in `.env.hosted-demo` and
+`.env.hosted-preview`. The server prints a warning when a local run uses a hosted database, and the
+Playwright test servers always force the embedded database.
+
 ### Schema changes
 
 When a change adds a migration, run both setup commands before deploying it, so each database has

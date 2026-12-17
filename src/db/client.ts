@@ -35,6 +35,10 @@ async function connect(): Promise<Database> {
   if (hostedUrl) {
     const { default: postgres } = await import("postgres");
     const { drizzle } = await import("drizzle-orm/postgres-js");
+    if (!env.isLive && !env.VERCEL)
+      console.warn(
+        "[mels] Using the hosted demo database (DEMO_DATABASE_URL), not the embedded one. Changes made here appear on every site that shares it.",
+      );
     // Supabase's transaction pooler (Supavisor) rejects pipelined and prepared statements
     // ("invalid message format"), so each connection sends one query at a time.
     const client = postgres(hostedUrl, {
