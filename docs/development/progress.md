@@ -1,0 +1,76 @@
+# Implementation progress
+
+Authoritative spec: `docs/requirements/master-implementation-prompt.md`.
+Update this file at the end of every phase and before any long pause.
+
+## Continuation point
+
+**All phases 0–10 are complete for the demonstration MVP** (17 December 2026). The handover report
+is `docs/development/handover-report.md`. Next work is the owner review and the production
+readiness checklist in `docs/deployment/production-readiness.md` — nothing further is owed on
+the demo itself. No real payments have been taken; live payments stay disabled.
+
+**Hosted preview (17 December 2026).** The branch is pushed and PR rolandeke/mel-florist#1 targets
+`develop`. Vercel builds a preview from it automatically. Demo mode can now use a hosted Postgres
+(`DEMO_DATABASE_URL`, e.g. Supabase), since Vercel's disk is read-only; photos are stored in the
+database. The Supabase project is set up and seeded, the Preview variables are set in Vercel, and
+the preview serves pages from Vercel's Dublin region against Supabase in Ireland. Results and
+setup are in `docs/deployment/hosted-demo.md`. Open: turn on Vercel Deployment Protection (the
+preview was publicly reachable when checked), and merge to `main` so production can build.
+
+## Phase checklist
+
+- [x] **Phase 0 — Discovery and planning**
+  - [x] Project audit (structure, git, toolchain, images, mockups)
+  - [x] Master prompt saved
+  - [x] CLAUDE.md
+  - [x] Asset inventory + image generation briefs
+  - [x] Technical decisions
+  - [x] Monime documentation review → `docs/integrations/monime.md`
+- [x] **Phase 1 — Foundation**
+- [x] **Phase 2 — Homepage**
+- [x] **Phase 3 — Catalogue**
+- [x] **Phase 4 — Interactive experiences**
+- [x] **Phase 5 — Checkout**
+- [x] **Phase 6 — Payments and orders**
+- [x] **Phase 7 — Administration** (includes demo control panel `/admin/demo`)
+- [x] **Phase 8 — Content and engagement**
+- [x] **Phase 9 — Quality assurance**
+- [x] **Phase 10 — Presentation readiness**
+
+## Decisions made
+
+| Date       | Decision                                                                                                                                                                                                   |
+| ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2026-12-17 | Repo is at `~/Developer/mel-florist` (spec says `~/Desktop`). Root stays the app root; Next.js configured manually (no nested project).                                                                    |
+| 2026-12-17 | Branch `feature/mels-florist-mvp` from `develop`. No pushes.                                                                                                                                               |
+| 2026-12-17 | Imagery: real cropped photos for matching products + AI-generated **illustrative** images for hero, occasions, journal, flowers, extras, wraps and the remaining products (owner of the project approved). |
+| 2026-12-17 | Demo database: PGlite (embedded Postgres) at `.data/pglite`; live: Supabase Postgres. One Drizzle pg schema.                                                                                               |
+| 2026-12-17 | Derived images in `public/images/**` are committed; originals stay gitignored.                                                                                                                             |
+| 2026-12-17 | Admin routes live under `src/app/(dashboard)/admin`.                                                                                                                                                       |
+
+## Known issues / notes
+
+- Mockup `02-product-personalisation.png` is byte-identical to `08-flower-finder.png`; the product
+  personalisation mockup is **missing**. Product page follows spec §15 and the shared visual language.
+- Mockup 07 shows "Pay at pickup" with no deposit — superseded by spec §20.
+- Mockup 05 shows MF-1024 as "Payment pending" while "Preparing" — not carried over (spec §36: DEPOSIT_PAID / PREPARING).
+- All reference photos need owner approval before public deployment.
+
+## Technical dependencies (external, not required for demo)
+
+Supabase project (DB/Auth/Storage), Monime merchant space + tokens + webhook secret, Resend key,
+production domain. See `docs/deployment/environment-variables.md`.
+
+## Verification results
+
+Measured results (commands, counts, coverage, manual checks) are recorded in
+`docs/testing/testing-strategy.md` → "Results (latest run)". Summary: lint, types, formatting and
+build pass; 246 unit + 250 integration tests, 27 end-to-end journeys and 53 accessibility checks
+pass. Performance has not been measured.
+
+## Next implementation steps
+
+1. Owner review of the demo (see `docs/demo-guide.md`): prices, zones, hours, policies, imagery.
+2. Production readiness checklist: `docs/deployment/production-readiness.md`.
+3. Open limitations: `docs/development/known-limitations.md`.

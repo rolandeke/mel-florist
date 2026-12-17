@@ -1,0 +1,23 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "mels-florist",
+      "runtimeExecutable": "pnpm",
+      "runtimeArgs": ["dev"],
+      "port": 3000
+    },
+    {
+      "name": "mels-florist-hosted",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "--env-file=.env.hosted-demo",
+        "./node_modules/next/dist/bin/next",
+        "start",
+        "-p",
+        "3200"
+      ],
+      "port": 3200
+    }
+  ]
+}

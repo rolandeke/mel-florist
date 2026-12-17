@@ -1,0 +1,11 @@
+.next
+node_modules
+coverage
+playwright-report
+test-results
+pnpm-lock.yaml
+supabase/migrations
+.data
+public
+docs/requirements/master-implementation-prompt.md
+mels reference images
