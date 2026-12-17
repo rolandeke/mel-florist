@@ -88,6 +88,24 @@ export async function applyTransition(
           inArray(s.paymentAttempts.status, ["CREATED", "PENDING"]),
         ),
       );
+    if (paid > 0 && to === "EXPIRED") {
+      // Money below the minimum was received but the order lapsed. It is kept on the
+      // ledger and raised for the shop to decide: reinstate the order or refund it.
+      await tx
+        .update(s.orders)
+        .set({
+          flaggedForReview: true,
+          reviewNote: `Expired holding ${formatMoney(paid)} below the minimum payment. Reinstate the order or open a refund.`,
+        })
+        .where(eq(s.orders.id, order.id));
+      await addHistory(tx, {
+        orderId: order.id,
+        kind: "payment",
+        message: `The ${formatMoney(paid)} you paid is safe. The shop will contact you about it.`,
+        customerVisible: true,
+        actorType: "system",
+      });
+    }
     if (paid > 0 && to !== "EXPIRED") {
       // Money already received is never dropped: a refund is opened for review.
       await tx.insert(s.refunds).values({

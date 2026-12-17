@@ -79,6 +79,104 @@ describe("required example (spec §20.3)", () => {
   });
 });
 
+describe("required example, line by line (spec §20.3)", () => {
+  // Pure Affection Classic NLe 550 + Chocolates NLe 150 + greeting card NLe 0, delivery NLe 50.
+  const result = calculateDeposit({
+    lines: [
+      { key: "bouquet", label: "Pure Affection (Classic)", amount: nle(550) },
+      { key: "chocolates", label: "Chocolates", amount: nle(150) },
+      { key: "card", label: "Greeting card", amount: 0 },
+    ],
+    deliveryFee: nle(50),
+    sameDay: false,
+    policy: policy(),
+  });
+  const ctx = {
+    minimum: result.remainingRequired,
+    outstanding: result.outstanding,
+    policy: policy(),
+  };
+
+  it("reproduces every figure in the specification", () => {
+    expect(result).toEqual({
+      lines: [
+        {
+          key: "bouquet",
+          label: "Pure Affection (Classic)",
+          amount: nle(550),
+          percent: 50,
+          rule: "default",
+          requiredDeposit: nle(275),
+        },
+        {
+          key: "chocolates",
+          label: "Chocolates",
+          amount: nle(150),
+          percent: 50,
+          rule: "default",
+          requiredDeposit: nle(75),
+        },
+        {
+          key: "card",
+          label: "Greeting card",
+          amount: 0,
+          percent: 50,
+          rule: "default",
+          requiredDeposit: 0,
+        },
+      ],
+      merchandiseTotal: nle(700),
+      merchandiseDeposit: nle(350),
+      deliveryFee: nle(50),
+      deliveryDueNow: nle(50),
+      floorApplied: false,
+      total: nle(750),
+      minimumDue: nle(400),
+      previouslyPaid: 0,
+      remainingRequired: nle(400),
+      outstanding: nle(750),
+      headlinePercent: 50,
+    });
+  });
+
+  it("leaves NLe 350 outstanding after the minimum payment", () => {
+    expect(validatePaymentAmount(nle(400), ctx)).toEqual({
+      ok: true,
+      amount: nle(400),
+      remainingAfter: nle(350),
+    });
+  });
+
+  it("leaves nothing outstanding after full payment of NLe 750", () => {
+    expect(validatePaymentAmount(nle(750), ctx)).toEqual({
+      ok: true,
+      amount: nle(750),
+      remainingAfter: 0,
+    });
+  });
+
+  it("leaves NLe 250 outstanding after a chosen payment of NLe 500", () => {
+    expect(validatePaymentAmount(nle(500), ctx)).toEqual({
+      ok: true,
+      amount: nle(500),
+      remainingAfter: nle(250),
+    });
+  });
+
+  it("rejects NLe 399 and names the NLe 400 minimum", () => {
+    expect(validatePaymentAmount(nle(399), ctx)).toEqual({
+      ok: false,
+      code: "below_minimum",
+      message: "A minimum payment of NLe 400 is required to secure this order.",
+    });
+  });
+
+  it("rejects one minor unit below the minimum and one above the total", () => {
+    expect(validatePaymentAmount(nle(400) - 1, ctx)).toMatchObject({ code: "below_minimum" });
+    expect(validatePaymentAmount(nle(750) + 1, ctx)).toMatchObject({ code: "above_total" });
+  });
+});
+
 describe("deposit percentages", () => {
   it("uses a configurable 30% deposit", () => {
     const r = calculateDeposit({
