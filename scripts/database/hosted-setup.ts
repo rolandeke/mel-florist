@@ -13,11 +13,12 @@ async function main() {
   const env = getEnv();
   if (!env.DEMO_DATABASE_URL) {
     console.error(
-      "DEMO_DATABASE_URL is not set. Put it in .env.hosted-demo (see docs/deployment/hosted-demo.md).",
+      "DEMO_DATABASE_URL is not set. Put it in .env.hosted-demo (client site) or .env.hosted-preview (previews); see docs/deployment/hosted-demo.md.",
     );
     process.exit(1);
   }
-  await assertDemoDatabase("demo:hosted:setup");
+  const command = process.env.npm_lifecycle_event ?? "demo:hosted:setup";
+  await assertDemoDatabase(command);
 
   const { default: postgres } = await import("postgres");
   const { drizzle } = await import("drizzle-orm/postgres-js");
@@ -25,7 +26,8 @@ async function main() {
   const client = postgres(env.DEMO_DATABASE_URL, { max: 1, prepare: false, onnotice: () => {} });
   await migrate(drizzle(client), { migrationsFolder: MIGRATIONS_DIR });
   await client.end();
-  console.log("Migrations applied to the hosted demo database.");
+  const target = command.startsWith("demo:preview") ? "preview" : "client (production)";
+  console.log(`Migrations applied to the ${target} demo database.`);
 
   const db = await getDb();
   if (await isSeeded(db)) {

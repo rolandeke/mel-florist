@@ -4,7 +4,7 @@ import { resetAndSeed } from "@/db/seeds";
 import { assertDemoDatabase } from "./guard";
 
 async function main() {
-  await assertDemoDatabase("demo:reset");
+  await assertDemoDatabase(process.env.npm_lifecycle_event ?? "demo:reset");
   const db = await getDb();
   await resetAndSeed(db);
   await closeDb();
