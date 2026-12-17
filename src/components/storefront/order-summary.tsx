@@ -42,22 +42,21 @@ export function QuoteTotals({
         <dt>Order total</dt>
         <dd className="tabular-nums">{formatMoney(quote.total)}</dd>
       </div>
-      <div className="bg-blush-soft mt-2 rounded-md px-3.5 py-3">
-        <div className="text-wine flex justify-between font-medium">
-          <dt>Minimum payment today</dt>
-          <dd className="whitespace-nowrap tabular-nums">
-            {formatMoney(quote.deposit.minimumDue)}
-          </dd>
-        </div>
-        <div className="text-muted mt-1 flex justify-between text-sm">
-          <dt>
-            {balance > 0
-              ? "Balance if you pay the minimum"
-              : "Full payment is required for this order"}
-          </dt>
-          {balance > 0 && <dd className="tabular-nums">{formatMoney(balance)}</dd>}
-        </div>
+      <div className="bg-blush-soft text-wine mt-2 mb-0! flex justify-between rounded-t-md px-3.5 pt-3 font-medium">
+        <dt>Minimum payment today</dt>
+        <dd className="whitespace-nowrap tabular-nums">{formatMoney(quote.deposit.minimumDue)}</dd>
       </div>
+      {balance > 0 ? (
+        <div className="bg-blush-soft text-muted flex justify-between rounded-b-md px-3.5 pt-1 pb-3 text-sm">
+          <dt>Balance if you pay the minimum</dt>
+          <dd className="tabular-nums">{formatMoney(balance)}</dd>
+        </div>
+      ) : (
+        <div className="bg-blush-soft text-muted rounded-b-md px-3.5 pt-1 pb-3 text-sm">
+          <dt className="sr-only">Balance</dt>
+          <dd>Full payment is required for this order</dd>
+        </div>
+      )}
     </dl>
   );
 }

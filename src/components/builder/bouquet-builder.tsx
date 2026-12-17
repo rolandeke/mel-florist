@@ -245,7 +245,8 @@ export function BouquetBuilder({ flowers, wraps, ribbons, extras, depositPercent
                           <li
                             key={v.slug}
                             className={cn(
-                              "flex items-center justify-between gap-3",
+                              // Wraps on narrow phones so the stepper never pushes the page wider.
+                              "flex flex-wrap items-center justify-between gap-x-3 gap-y-1",
                               !v.available && "opacity-55",
                             )}
                           >

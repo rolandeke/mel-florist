@@ -65,6 +65,8 @@ interface Props {
   detail: OrderDetail;
   /** Private tracking token, when this viewer holds one. */
   token: string | null;
+  /** False on the tracking page itself, where a link to it would be redundant. */
+  showTrackingLink?: boolean;
   whatsappNumber: string;
   /** Authorised URL of the finished-bouquet photograph for this viewer. */
   photoUrl?: string | null;
@@ -77,6 +79,7 @@ export function OrderView({
   order,
   detail,
   token,
+  showTrackingLink = true,
   whatsappNumber,
   photoUrl,
   heading,
@@ -318,7 +321,7 @@ export function OrderView({
             </Notice>
           )}
         </div>
-        {token && (
+        {token && showTrackingLink && (
           <div className="border-border bg-surface rounded-md border p-5 text-[0.95rem]">
             <h2 className="font-display text-wine text-xl">Your private tracking link</h2>
             <p className="text-muted mt-1">

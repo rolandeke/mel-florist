@@ -415,21 +415,24 @@ function ConfiguratorForm({
 
 function PriceSummary({ estimate, depositPercent }: { estimate: number; depositPercent: number }) {
   return (
-    <dl className="space-y-1">
-      <div className="flex items-baseline justify-between">
-        <dt className="font-medium">Your bouquet</dt>
-        <dd className="text-2xl font-semibold tabular-nums" aria-live="polite">
-          {formatMoney(estimate)}
-        </dd>
-      </div>
-      <div className="text-muted flex items-baseline justify-between text-sm">
-        <dt>Minimum payment to secure your order ({depositPercent}%)</dt>
-        <dd className="tabular-nums">{formatMoney(percentOfCeil(estimate, depositPercent))}</dd>
-      </div>
-      <p className="text-muted pt-1 text-xs">
+    <div>
+      <dl className="space-y-1">
+        <div className="flex items-baseline justify-between">
+          <dt className="font-medium">Your bouquet</dt>
+          <dd className="text-2xl font-semibold tabular-nums" aria-live="polite">
+            {formatMoney(estimate)}
+          </dd>
+        </div>
+        <div className="text-muted flex items-baseline justify-between text-sm">
+          <dt>Minimum payment to secure your order ({depositPercent}%)</dt>
+          <dd className="tabular-nums">{formatMoney(percentOfCeil(estimate, depositPercent))}</dd>
+        </div>
+      </dl>
+      {/* Outside the list: a <dl> may only contain term/description groups. */}
+      <p className="text-muted pt-2 text-xs">
         Estimate before delivery. The final amount is confirmed at checkout.
       </p>
-    </dl>
+    </div>
   );
 }
 

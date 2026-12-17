@@ -12,7 +12,10 @@ export const dynamic = "force-dynamic";
  * the database says.
  */
 async function handle(request: NextRequest): Promise<NextResponse> {
-  const to = (path: string) => NextResponse.redirect(new URL(path, request.url), 303);
+  // A relative Location keeps the browser on the host it is already using. Rebuilding an
+  // absolute URL from request.url can switch host (127.0.0.1 → localhost, or a proxy's
+  // internal name) and lose the device's host-scoped order cookie.
+  const to = (path: string) => new NextResponse(null, { status: 303, headers: { Location: path } });
   const reference = request.nextUrl.searchParams.get("attempt") ?? "";
   if (!/^[A-Za-z0-9_-]{6,60}$/.test(reference)) return to("/track-order");
 

@@ -69,3 +69,5 @@ temp/
 
 # Local demo database
 .data/
+.vercel
+.env*

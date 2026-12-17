@@ -94,42 +94,47 @@ export function Notice({
 
 export function Steps({ steps, current }: { steps: string[]; current: number }) {
   return (
-    <ol className="flex items-center gap-2 sm:gap-3" aria-label="Progress">
-      {steps.map((label, i) => {
-        const state = i < current ? "done" : i === current ? "current" : "upcoming";
-        return (
-          <li
-            key={label}
-            className="flex min-w-0 flex-1 items-center gap-2 sm:gap-3"
-            aria-current={state === "current" ? "step" : undefined}
-          >
-            <span
-              className={cn(
-                "flex size-8 shrink-0 items-center justify-center rounded-full border text-sm font-medium",
-                state === "done" && "border-primary bg-primary text-primary-foreground",
-                state === "current" && "border-primary bg-blush text-wine",
-                state === "upcoming" && "border-border-strong text-muted",
-              )}
+    <div>
+      <ol className="flex items-center gap-2 sm:gap-3" aria-label="Progress">
+        {steps.map((label, i) => {
+          const state = i < current ? "done" : i === current ? "current" : "upcoming";
+          return (
+            <li
+              key={label}
+              className="flex min-w-0 flex-1 items-center gap-2 sm:gap-3"
+              aria-current={state === "current" ? "step" : undefined}
             >
-              {state === "done" ? <Check className="size-4" aria-hidden /> : i + 1}
-            </span>
-            <span
-              className={cn(
-                "text-sm",
-                state === "upcoming" ? "text-muted" : "text-wine font-medium",
-                // On narrow screens only the current step is named, and never clipped.
-                state === "current" ? "shrink-0 whitespace-nowrap" : "hidden truncate sm:inline",
+              <span
+                className={cn(
+                  "flex size-8 shrink-0 items-center justify-center rounded-full border text-sm font-medium",
+                  state === "done" && "border-primary bg-primary text-primary-foreground",
+                  state === "current" && "border-primary bg-blush text-wine",
+                  state === "upcoming" && "border-border-strong text-muted",
+                )}
+              >
+                {state === "done" ? <Check className="size-4" aria-hidden /> : i + 1}
+              </span>
+              <span
+                className={cn(
+                  // Labels sit beside the circles from the small breakpoint up; on phones the
+                  // current step is named underneath instead, so nothing overlaps.
+                  "hidden truncate text-sm sm:inline",
+                  state === "upcoming" ? "text-muted" : "text-wine font-medium",
+                )}
+              >
+                {label}
+              </span>
+              {i < steps.length - 1 && (
+                <span className="bg-border-strong h-px min-w-3 flex-1" aria-hidden />
               )}
-            >
-              {label}
-            </span>
-            {i < steps.length - 1 && (
-              <span className="bg-border-strong h-px min-w-3 flex-1" aria-hidden />
-            )}
-          </li>
-        );
-      })}
-    </ol>
+            </li>
+          );
+        })}
+      </ol>
+      <p className="text-wine mt-2 text-sm font-medium sm:hidden" aria-hidden>
+        Step {current + 1} of {steps.length} · {steps[current]}
+      </p>
+    </div>
   );
 }
 

@@ -37,12 +37,25 @@ export function Sheet({
   children,
   footer,
 }: SheetProps) {
+  // The sheet is opened from state rather than a Dialog.Trigger, so Radix does not know
+  // where focus came from. Remember the opener and hand focus back to it on close.
+  const opener = React.useRef<HTMLElement | null>(null);
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
       <Dialog.Portal>
         <Dialog.Overlay className="bg-wine/45 fixed inset-0 z-50 backdrop-blur-[2px] data-[state=open]:animate-[fade-in_.2s_ease-out]" />
         <Dialog.Content
           aria-describedby={description ? undefined : undefined}
+          onOpenAutoFocus={() => {
+            opener.current =
+              document.activeElement instanceof HTMLElement ? document.activeElement : null;
+          }}
+          onCloseAutoFocus={(event) => {
+            if (opener.current?.isConnected) {
+              event.preventDefault();
+              opener.current.focus();
+            }
+          }}
           className={cn(
             "bg-background shadow-soft fixed z-50 flex flex-col outline-none",
             SIDES[side],

@@ -18,7 +18,7 @@
     "test": "vitest run --project unit",
     "test:coverage": "vitest run --project unit --project integration --coverage",
     "test:integration": "vitest run --project integration",
-    "test:e2e": "playwright test --project=e2e",
+    "test:e2e": "playwright test --project=e2e --project=e2e-mobile",
     "test:accessibility": "playwright test --project=accessibility",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "tsx --conditions=react-server scripts/database/migrate.ts",

@@ -124,7 +124,7 @@ export function SiteHeader({ occasions, signedIn }: HeaderProps) {
           <Menu className="size-6" aria-hidden />
         </button>
 
-        <Link href="/" aria-label="Mels’ Florist Enterprise — home" className="shrink-0 rounded-md">
+        <Link href="/" className="shrink-0 rounded-md">
           <Logo variant="mobile" className="lg:hidden" />
           <Logo
             variant="desktop"
@@ -134,6 +134,8 @@ export function SiteHeader({ occasions, signedIn }: HeaderProps) {
               compact && "scale-[0.88]",
             )}
           />
+          {/* Named from the visible wordmark so speech users can say what they see (WCAG 2.5.3). */}
+          <span className="sr-only"> — home</span>
         </Link>
 
         <nav aria-label="Main" className="hidden items-center lg:flex">

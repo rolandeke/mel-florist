@@ -33,7 +33,8 @@ export default async function TrackOrderTokenPage({
       <OrderView
         order={order}
         detail={detail}
-        token={null}
+        token={token}
+        showTrackingLink={false}
         whatsappNumber={settings.business.whatsapp}
         photoUrl={`/track-order/${token}/photo`}
         heading={

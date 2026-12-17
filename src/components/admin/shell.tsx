@@ -135,8 +135,9 @@ export function AdminShell({ nav, user, demo, logout, children }: ShellProps) {
         Skip to content
       </a>
       <aside className="no-print border-border bg-surface sticky top-0 hidden h-dvh flex-col gap-6 overflow-y-auto border-r px-3 py-6 lg:flex">
-        <Link href="/admin" className="mx-auto" aria-label="Shop manager home">
+        <Link href="/admin" className="mx-auto">
           <Logo variant="admin" />
+          <span className="sr-only"> — shop manager home</span>
         </Link>
         <div className="flex-1">{menu}</div>
         {account}
@@ -152,8 +153,9 @@ export function AdminShell({ nav, user, demo, logout, children }: ShellProps) {
           >
             <Menu className="size-6" aria-hidden />
           </button>
-          <Link href="/admin" aria-label="Shop manager home">
+          <Link href="/admin">
             <Logo variant="mobile" />
+            <span className="sr-only"> — shop manager home</span>
           </Link>
           <span className="w-9" aria-hidden />
         </header>

@@ -654,14 +654,16 @@ function CheckoutFormInner({ zones, prefill, shopAddress, refundPolicy }: Props)
               </p>
             ) : (
               <>
-                <fieldset>
+                {/* min-w-0: a fieldset is min-content wide by default, which would let the day strip widen the page. */}
+                <fieldset className="min-w-0">
                   <legend className="mb-2 text-sm font-medium">
                     {fulfilment === "collection" ? "Collection day" : "Delivery day"}
                   </legend>
                   <div
                     id={fid("date")}
                     tabIndex={-1}
-                    className="no-scrollbar -mx-4 flex snap-x gap-2 overflow-x-auto px-4 pb-1 outline-none sm:mx-0 sm:flex-wrap sm:px-0"
+                    // relative: keeps the visually hidden radios inside this scroller instead of widening the page.
+                    className="no-scrollbar relative -mx-4 flex snap-x gap-2 overflow-x-auto px-4 pb-1 outline-none sm:mx-0 sm:flex-wrap sm:px-0"
                   >
                     {days.map((d) => {
                       const l = dayLabel(d.date, d.isToday);

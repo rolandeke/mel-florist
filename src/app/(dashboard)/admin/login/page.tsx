@@ -21,8 +21,10 @@ export default async function AdminLoginPage() {
   return (
     <main className="bg-ivory-deep flex min-h-dvh items-center justify-center px-4 py-10">
       <div className="border-border bg-surface w-full max-w-md rounded-lg border p-7 sm:p-10">
-        <Link href="/" className="mx-auto mb-6 block w-fit" aria-label="Back to the shop">
+        <Link href="/" className="mx-auto mb-6 block w-fit">
           <Logo variant="admin" />
+          {/* Named from the visible wordmark so speech users can say what they see (WCAG 2.5.3). */}
+          <span className="sr-only"> — back to the shop</span>
         </Link>
         <h1 className="text-title mb-1 text-center">Shop manager</h1>
         <p className="text-muted mb-6 text-center text-sm">
