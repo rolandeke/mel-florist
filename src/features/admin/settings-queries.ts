@@ -118,6 +118,7 @@ export async function getRecentNotifications(limit = 30) {
       recipientMasked: s.notifications.recipientMasked,
       status: s.notifications.status,
       preview: s.notifications.preview,
+      lastError: s.notifications.lastError,
       createdAt: s.notifications.createdAt,
       orderReference: s.orders.reference,
     })

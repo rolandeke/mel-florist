@@ -164,6 +164,7 @@ export async function applyTransition(
       template,
       orderId: order.id,
       phone: order.purchaser.phone,
+      email: order.purchaser.email,
       preview: `Order ${order.reference}: ${CUSTOMER_COPY[to] ?? ORDER_STATUS_LABELS[to]}`,
     });
   }

@@ -115,7 +115,7 @@ test.describe("Storefront pages have no serious WCAG 2.2 A/AA violations", () =>
   test("flower finder results", async ({ page }) => {
     await page.goto("/help-me-choose");
     const main = page.getByRole("main");
-    for (const name of ["Partner", "Birthday", "Romantic", "NLe 400 – 600"])
+    for (const name of ["Partner", "Birthday", "Romantic", "NLe 1,000 – 2,000"])
       await main.getByRole("button", { name, exact: true }).click();
     await main.getByRole("button", { name: "I am flexible on the date" }).click();
     await expect(

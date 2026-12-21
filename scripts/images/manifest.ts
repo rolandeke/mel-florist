@@ -79,6 +79,10 @@ export const jobs: ImageJob[] = [
   ref("IMG_9472.PNG", "products/forever-yours", 648),
   ref("IMG_9473.PNG", "products/blush-whisper", 560),
   ref("IMG_9474.PNG", "products/sweet-serenity", 560),
+  // Funeral tribute photos sent by the owner in December 2026 (810 × 1080 and 853 × 1080),
+  // cropped to 4:5. The "@Mel's" mark on the second photo is kept.
+  detail("funeral-casket-spray-1.png", "tributes/casket-spray-1", 0, 34, 810, 1012, 800),
+  detail("funeral-casket-spray-2.png", "tributes/casket-spray-2", 0, 14, 853, 1066, 800),
 
   // Detail crops of real photographs. Illustrative jobs further down share
   // some of these output paths and take precedence when their source exists.

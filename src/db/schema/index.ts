@@ -164,6 +164,11 @@ export const flowers = pgTable("flowers", {
     .notNull()
     .default([]),
   pricePerStem: integer("price_per_stem").notNull().default(0),
+  /** Optional price list by stem count ([{ stems, price }]); overrides the per-stem price. */
+  stemPriceTiers: jsonb("stem_price_tiers")
+    .$type<{ stems: number; price: number }[]>()
+    .notNull()
+    .default([]),
   maxStems: integer("max_stems").notNull().default(24),
   published: boolean("published").notNull().default(true),
   sortOrder: integer("sort_order").notNull().default(0),
@@ -831,12 +836,22 @@ export const notifications = pgTable(
     /** Masked recipient (e.g. +232 •• ••• 89). */
     recipientMasked: text("recipient_masked").notNull(),
     status: text("status")
-      .$type<"simulated" | "queued" | "sent" | "failed" | "skipped">()
+      .$type<"simulated" | "queued" | "sending" | "sent" | "failed" | "skipped">()
       .notNull(),
     preview: text("preview").notNull().default(""),
+    /** For a message about a custom request (quotation) rather than an order. */
+    customRequestId: text("custom_request_id"),
+    /** Email delivery: tries so far, the last error (no personal data), when sent, the provider's id. */
+    attempts: integer("attempts").notNull().default(0),
+    lastError: text("last_error"),
+    sentAt: timestamp("sent_at", { withTimezone: true }),
+    providerMessageId: text("provider_message_id"),
     createdAt: createdAt(),
   },
-  (t) => [index("notifications_order_idx").on(t.orderId)],
+  (t) => [
+    index("notifications_order_idx").on(t.orderId),
+    index("notifications_status_idx").on(t.channel, t.status),
+  ],
 );
 
 /* ───────────────────────── Private uploads ───────────────────────── */
@@ -857,3 +872,71 @@ export const privateImages = pgTable("private_images", {
   bytes: bytea("bytes").notNull(),
   createdAt: createdAt(),
 });
+
+/**
+ * The shop's Instagram connection (one row, id "main"). The access token is a
+ * server-only secret: it is never selected by storefront queries.
+ */
+export const instagramAccount = pgTable("instagram_account", {
+  id: text("id").primaryKey(),
+  accessToken: text("access_token"),
+  /** sha256 of the INSTAGRAM_ACCESS_TOKEN it was seeded from, so a new env token replaces it. */
+  seedTokenHash: text("seed_token_hash"),
+  tokenRefreshedAt: timestamp("token_refreshed_at", { withTimezone: true }),
+  igUserId: text("ig_user_id"),
+  username: text("username"),
+  syncedAt: timestamp("synced_at", { withTimezone: true }),
+  lastError: text("last_error"),
+});
+
+/** Recent Instagram posts shown on the homepage, with a copy of each image served by the shop. */
+export const instagramPosts = pgTable(
+  "instagram_posts",
+  {
+    id: text("id").primaryKey(),
+    permalink: text("permalink").notNull(),
+    caption: text("caption"),
+    mediaType: text("media_type").notNull(),
+    postedAt: timestamp("posted_at", { withTimezone: true }).notNull(),
+    image: bytea("image").notNull(),
+    fetchedAt: createdAt(),
+  },
+  (t) => [index("instagram_posts_posted_idx").on(t.postedAt)],
+);
+
+/* ───────────────────────── Funeral tributes ───────────────────────── */
+
+/** Made-to-order funeral pieces shown on the Sympathy page. Priced by quotation, never sold from the bag. */
+export const tributes = pgTable("tributes", {
+  id: id(),
+  slug: text("slug").notNull().unique(),
+  name: text("name").notNull(),
+  description: text("description").notNull().default(""),
+  /** One line naming the flowers used, e.g. "White roses, lilies and fern." */
+  flowers: text("flowers").notNull().default(""),
+  published: boolean("published").notNull().default(true),
+  sortOrder: integer("sort_order").notNull().default(0),
+  createdAt: createdAt(),
+  updatedAt: updatedAt(),
+});
+
+/**
+ * A tribute's photographs: either a prepared file under public/images (`url`) or a photograph
+ * uploaded in the dashboard, re-encoded to WebP and kept here (`image`), served from
+ * /tributes/photo/<id>. The shop's own work, so never illustrative.
+ */
+export const tributeImages = pgTable(
+  "tribute_images",
+  {
+    id: id(),
+    tributeId: text("tribute_id")
+      .notNull()
+      .references(() => tributes.id, { onDelete: "cascade" }),
+    url: text("url"),
+    image: bytea("image"),
+    alt: text("alt").notNull(),
+    sortOrder: integer("sort_order").notNull().default(0),
+    createdAt: createdAt(),
+  },
+  (t) => [index("tribute_images_tribute_idx").on(t.tributeId, t.sortOrder)],
+);

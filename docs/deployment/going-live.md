@@ -16,7 +16,8 @@ every step is configuration you control. Real payments stay off until you switch
 
 ## 1. Create the live database
 
-1. In Supabase, create a **new project** for the shop (not the demo's). Note its database password.
+1. In Supabase, create a **new project** for the shop (not the demo's), in the region **West EU
+   (Ireland)** next to the Vercel functions (`dub1`). Note its database password.
 2. Project → Connect → **Transaction pooler**: copy the connection string (port 6543).
 3. Project → Settings → API: copy the project URL, the publishable key and the secret key.
 
@@ -71,6 +72,8 @@ Project → Settings → Environment Variables, **Production** only:
 | `MONIME_SPACE_ID`                      | Monime space ID                                               |
 | `MONIME_WEBHOOK_SECRET`                | the webhook's signing secret                                  |
 | `ENABLE_LIVE_PAYMENTS`                 | `false` for now                                               |
+| `RESEND_API_KEY`, `EMAIL_FROM`         | optional: customer emails (`docs/integrations/email.md`)      |
+| `INSTAGRAM_ACCESS_TOKEN`               | optional: the homepage Instagram feed                         |
 
 Remove `DEMO_DATABASE_URL` from **Production** (keep it for Preview, so previews stay on demo data).
 Do not add `SUPABASE_SECRET_KEY` to Vercel. Then redeploy production.

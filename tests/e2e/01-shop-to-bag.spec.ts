@@ -22,9 +22,9 @@ test.describe("Browse, personalise and add to bag", () => {
     const birthdays = filters.getByRole("checkbox", { name: "Birthdays" });
     await birthdays.click();
     await expect(birthdays).toBeChecked();
-    const upTo400 = filters.getByRole("radio", { name: "Up to NLe 400" });
-    await upTo400.click();
-    await expect(upTo400).toBeChecked();
+    const band = filters.getByRole("radio", { name: "NLe 1,000 – 2,000" });
+    await band.click();
+    await expect(band).toBeChecked();
     if (inSheet) {
       await filters.getByRole("button", { name: /^Show \d+ bouquets?$/ }).click();
       await expect(page.getByRole("dialog", { name: "Filter" })).toBeHidden();
@@ -36,8 +36,10 @@ test.describe("Browse, personalise and add to bag", () => {
     const shown = await cards.count();
     expect(shown).toBeGreaterThan(0);
     await expect(count).toHaveText(new RegExp(`^${shown} bouquets?$`));
+    // A bouquet is listed when one of its sizes falls in the band, so its starting price is at most
+    // the band's top.
     for (const price of await cards.getByText(/^from NLe/).allTextContents())
-      expect(nle(price)).toBeLessThanOrEqual(400);
+      expect(nle(price)).toBeLessThanOrEqual(2000);
 
     // Open a product from the filtered results.
     await cards.getByRole("link", { name: BOUQUET.name }).click();

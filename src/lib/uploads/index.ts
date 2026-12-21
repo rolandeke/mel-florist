@@ -29,18 +29,18 @@ function sniff(buf: Buffer): boolean {
   return jpeg || png || webp;
 }
 
-export async function savePrivateImage(
-  file: File,
-  folder: "requests" | "completed",
-): Promise<string> {
+/**
+ * Checks an uploaded photograph (size, and format from its own bytes) and re-encodes it to WebP,
+ * which drops metadata such as location and anything that is not image data.
+ */
+export async function prepareUploadedImage(file: File): Promise<Buffer> {
   if (file.size === 0) throw new UploadError("The file is empty.");
   if (file.size > MAX_UPLOAD_BYTES)
     throw new UploadError("Please choose an image smaller than 5 MB.");
   const input = Buffer.from(await file.arrayBuffer());
   if (!sniff(input)) throw new UploadError("Please upload a JPEG, PNG or WebP photograph.");
-  let output: Buffer;
   try {
-    output = await sharp(input, { limitInputPixels: 40_000_000 })
+    return await sharp(input, { limitInputPixels: 40_000_000 })
       .rotate()
       .resize({ width: 1600, height: 1600, fit: "inside", withoutEnlargement: true })
       .webp({ quality: 80 })
@@ -48,7 +48,13 @@ export async function savePrivateImage(
   } catch {
     throw new UploadError("We could not read that image. Please try another photograph.");
   }
-  return storePrivateImage(await getDb(), folder, output);
+}
+
+export async function savePrivateImage(
+  file: File,
+  folder: "requests" | "completed",
+): Promise<string> {
+  return storePrivateImage(await getDb(), folder, await prepareUploadedImage(file));
 }
 
 /** Stores an already validated and re-encoded WebP image; returns its key. Pass `tx` inside a transaction. */

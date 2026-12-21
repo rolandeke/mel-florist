@@ -27,6 +27,14 @@ const schema = z.object({
   MONIME_SPACE_ID: z.string().optional(),
   MONIME_WEBHOOK_SECRET: z.string().optional(),
   ENABLE_LIVE_PAYMENTS: bool,
+  /** Long-lived Instagram token (Instagram Login, instagram_business_basic). Optional. */
+  INSTAGRAM_ACCESS_TOKEN: z.string().optional(),
+  /** Resend API key (server-only). With EMAIL_FROM, live mode emails customers about their orders. */
+  RESEND_API_KEY: z.string().optional(),
+  /** Sender on a domain verified in Resend, e.g. "Mels' Florist <orders@example.com>". */
+  EMAIL_FROM: z.string().max(200).optional(),
+  /** Optional address customers' replies go to, e.g. the shop's own inbox. */
+  EMAIL_REPLY_TO: z.string().email().optional(),
 });
 
 export type AppEnv = z.infer<typeof schema> & { isDemo: boolean; isLive: boolean };

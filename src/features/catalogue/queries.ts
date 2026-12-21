@@ -176,6 +176,7 @@ export const loadCatalogue = cache(async () => {
         available: skuAvailable(v.inventorySku),
       })),
       pricePerStem: f.pricePerStem,
+      stemPriceTiers: f.stemPriceTiers,
       maxStems: f.maxStems,
     }));
 

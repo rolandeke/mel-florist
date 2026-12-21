@@ -23,10 +23,10 @@ interface Props {
 }
 
 const PRICE_BANDS = [
-  { label: "Up to NLe 400", min: null, max: 400 },
-  { label: "NLe 400 – 600", min: 400, max: 600 },
-  { label: "NLe 600 – 900", min: 600, max: 900 },
-  { label: "NLe 900 and above", min: 900, max: null },
+  { label: "Up to NLe 1,000", min: null, max: 1000 },
+  { label: "NLe 1,000 – 2,000", min: 1000, max: 2000 },
+  { label: "NLe 2,000 – 3,500", min: 2000, max: 3500 },
+  { label: "NLe 3,500 and above", min: 3500, max: null },
 ] as const;
 
 function Group({ title, children }: { title: string; children: React.ReactNode }) {

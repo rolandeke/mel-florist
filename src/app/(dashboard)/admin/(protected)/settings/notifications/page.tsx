@@ -6,6 +6,7 @@ import { Badge } from "@/components/ui/badge";
 import { Checkbox } from "@/components/ui/field";
 import { Notice } from "@/components/ui/misc";
 import { getEnv } from "@/config/env";
+import { emailConfigured } from "@/features/notifications/email";
 import { saveNotificationsAction } from "@/features/admin/settings-actions";
 import { getRecentNotifications } from "@/features/admin/settings-queries";
 import { getSettings } from "@/features/settings/service";
@@ -22,6 +23,7 @@ const STATUS: Record<
 > = {
   simulated: { label: "Simulated — not sent", tone: "info" },
   queued: { label: "Queued", tone: "warning" },
+  sending: { label: "Sending", tone: "warning" },
   sent: { label: "Sent", tone: "success" },
   failed: { label: "Failed", tone: "error" },
   skipped: { label: "Skipped", tone: "neutral" },
@@ -29,7 +31,9 @@ const STATUS: Record<
 
 export default async function NotificationSettingsPage() {
   await requireAdminPage("settings.manage");
-  const demo = getEnv().isDemo;
+  const env = getEnv();
+  const demo = env.isDemo;
+  const emailReady = emailConfigured(env);
   const [{ notifications }, log] = await Promise.all([getSettings(), getRecentNotifications()]);
 
   const columns: Column<Row>[] = [
@@ -41,6 +45,9 @@ export default async function NotificationSettingsPage() {
         <span>
           <span className="block">{r.template.replace(/_/g, " ")}</span>
           {r.preview && <span className="text-muted block text-sm font-normal">{r.preview}</span>}
+          {r.lastError && r.status !== "sent" && (
+            <span className="text-muted block text-xs font-normal">{r.lastError}</span>
+          )}
         </span>
       ),
     },
@@ -89,7 +96,13 @@ export default async function NotificationSettingsPage() {
               name="email"
               defaultChecked={notifications.email}
               label="Email updates"
-              description="Sent only to customers who gave an email address."
+              description={
+                demo
+                  ? "Sent only to customers who gave an email address."
+                  : emailReady
+                    ? "Sent through Resend to customers who gave an email address and did not opt out."
+                    : "Not set up yet: add RESEND_API_KEY and EMAIL_FROM to the site's settings."
+              }
             />
             <Checkbox
               id="sms"
@@ -111,8 +124,8 @@ export default async function NotificationSettingsPage() {
               }
             />
             <p className="text-muted pb-2 text-sm">
-              Turning a channel on records your preference. Messages are only delivered once a
-              messaging provider has been connected to the shop.
+              Email is delivered once it is set up and switched on here, with simulation off.
+              WhatsApp and SMS record your preference only: no provider is connected for them yet.
             </p>
           </ActionForm>
         </Panel>

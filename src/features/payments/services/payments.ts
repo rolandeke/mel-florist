@@ -192,6 +192,7 @@ async function creditPayment(
     template: "payment_received",
     orderId: order.id,
     phone: order.purchaser.phone,
+    email: order.purchaser.email,
     preview: `Thank you! We received ${formatMoney(input.amount)} for order ${order.reference}.`,
   });
 
@@ -504,6 +505,7 @@ export async function resolveRefund(input: {
         template: "refund_update",
         orderId: order.id,
         phone: order.purchaser.phone,
+        email: order.purchaser.email,
         preview: `Your refund of ${formatMoney(refund.amount)} for order ${order.reference} has been sent.`,
       });
     }

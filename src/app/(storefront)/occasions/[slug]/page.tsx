@@ -1,9 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { whatsappLink } from "@/components/layout/nav";
 import { ProductListing } from "@/components/products/product-grid";
+import { FuneralTributes } from "@/components/storefront/funeral-tributes";
 import { parseFilters } from "@/features/catalogue/filter";
 import { loadCatalogue } from "@/features/catalogue/queries";
+import { getSettings } from "@/features/settings/service";
+import { listPublishedTributes } from "@/features/tributes/service";
 
 type Props = {
   params: Promise<{ slug: string }>;
@@ -22,7 +26,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function OccasionPage({ params, searchParams }: Props) {
-  const [{ slug }, query, catalogue] = await Promise.all([params, searchParams, loadCatalogue()]);
+  const [{ slug }, query, catalogue, settings] = await Promise.all([
+    params,
+    searchParams,
+    loadCatalogue(),
+    getSettings(),
+  ]);
+  const tributes = slug === "sympathy" ? await listPublishedTributes() : [];
   const occasion = catalogue.occasions.find((o) => o.slug === slug);
   if (!occasion) notFound();
   const filters = { ...parseFilters(query), occasions: [slug] };
@@ -40,6 +50,17 @@ export default async function OccasionPage({ params, searchParams }: Props) {
         </h1>
         <p className="text-muted mt-3 max-w-xl text-lg">{occasion.description}</p>
       </header>
+      {tributes.length > 0 && (
+        <div className="lg:pl-[calc(250px+3rem)]">
+          <FuneralTributes
+            tributes={tributes}
+            whatsappHref={whatsappLink(
+              settings.business.whatsapp,
+              "Hello Mels’ Florist, I would like to ask about a funeral tribute.",
+            )}
+          />
+        </div>
+      )}
       <ProductListing
         catalogue={catalogue}
         filters={filters}

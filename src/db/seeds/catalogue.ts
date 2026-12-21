@@ -166,6 +166,15 @@ export const INVENTORY = [
     low: 8,
   },
   {
+    sku: "MUM-WHT",
+    name: "White chrysanthemums",
+    kind: "flower",
+    unit: "stems",
+    onHand: 24,
+    committed: 0,
+    low: 8,
+  },
+  {
     sku: "WRAP-IVORY",
     name: "Ivory wrap",
     kind: "wrap",
@@ -439,7 +448,10 @@ export const SLOTS = [
 
 type Size = {
   name: string;
+  /** Price list from December 2026: the price for the bouquet's stem count (whole leones). */
   price: number;
+  /** The demonstration price before December, kept for the seeded historical orders. */
+  previousPrice: number;
   stems: number;
   description: string;
   recipe: Record<string, number>;
@@ -485,28 +497,32 @@ export const PRODUCTS: SeedProduct[] = [
     sizes: [
       {
         name: "Petite",
-        price: 350,
+        price: 880,
+        previousPrice: 350,
         stems: 4,
         description: "4 roses — a sweet gesture",
         recipe: { "ROSE-RED": 2, "ROSE-IVORY": 2, GYP: 1 },
       },
       {
         name: "Classic",
-        price: 550,
+        price: 1200,
+        previousPrice: 550,
         stems: 6,
         description: "6 roses — as pictured",
         recipe: { "ROSE-RED": 3, "ROSE-IVORY": 3, GYP: 1 },
       },
       {
         name: "Deluxe",
-        price: 800,
+        price: 2300,
+        previousPrice: 800,
         stems: 12,
         description: "12 roses — full and generous",
         recipe: { "ROSE-RED": 6, "ROSE-IVORY": 6, GYP: 2 },
       },
       {
         name: "Grand",
-        price: 1200,
+        price: 3850,
+        previousPrice: 1200,
         stems: 20,
         description: "20 roses — a statement",
         recipe: { "ROSE-RED": 10, "ROSE-IVORY": 10, GYP: 3 },
@@ -541,22 +557,25 @@ export const PRODUCTS: SeedProduct[] = [
     sizes: [
       {
         name: "Petite",
-        price: 350,
+        price: 1200,
+        previousPrice: 350,
         stems: 6,
         description: "6 roses — as pictured",
         recipe: { "ROSE-PINK": 3, "ROSE-IVORY": 3, GYP: 1 },
       },
       {
         name: "Classic",
-        price: 550,
+        price: 2000,
+        previousPrice: 550,
         stems: 10,
         description: "10 roses",
         recipe: { "ROSE-PINK": 5, "ROSE-IVORY": 5, GYP: 1 },
       },
       {
         name: "Deluxe",
-        price: 750,
-        stems: 16,
+        price: 3500,
+        previousPrice: 750,
+        stems: 18,
         description: "16 roses",
         recipe: { "ROSE-PINK": 8, "ROSE-IVORY": 8, GYP: 2 },
       },
@@ -589,21 +608,24 @@ export const PRODUCTS: SeedProduct[] = [
     sizes: [
       {
         name: "Petite",
-        price: 450,
+        price: 1000,
+        previousPrice: 450,
         stems: 5,
         description: "5 roses — as pictured",
         recipe: { "ROSE-LAV": 2, "ROSE-PINK": 1, "ROSE-RED": 1, "ROSE-IVORY": 1, GYP: 1 },
       },
       {
         name: "Classic",
-        price: 600,
+        price: 1600,
+        previousPrice: 600,
         stems: 8,
         description: "8 roses",
         recipe: { "ROSE-LAV": 4, "ROSE-PINK": 2, "ROSE-RED": 1, "ROSE-IVORY": 1, GYP: 1 },
       },
       {
         name: "Deluxe",
-        price: 800,
+        price: 2300,
+        previousPrice: 800,
         stems: 12,
         description: "12 roses",
         recipe: { "ROSE-LAV": 6, "ROSE-PINK": 3, "ROSE-RED": 1, "ROSE-IVORY": 2, GYP: 2 },
@@ -637,21 +659,24 @@ export const PRODUCTS: SeedProduct[] = [
     sizes: [
       {
         name: "Classic",
-        price: 550,
+        price: 1400,
+        previousPrice: 550,
         stems: 7,
         description: "7 roses — as pictured",
         recipe: { "ROSE-RED": 7, GYP: 1 },
       },
       {
         name: "Deluxe",
-        price: 800,
+        price: 2300,
+        previousPrice: 800,
         stems: 12,
         description: "A dozen roses",
         recipe: { "ROSE-RED": 12, GYP: 2 },
       },
       {
         name: "Grand",
-        price: 1200,
+        price: 4700,
+        previousPrice: 1200,
         stems: 24,
         description: "Two dozen roses",
         recipe: { "ROSE-RED": 24, GYP: 3 },
@@ -686,14 +711,16 @@ export const PRODUCTS: SeedProduct[] = [
     sizes: [
       {
         name: "Petite",
-        price: 450,
+        price: 1200,
+        previousPrice: 450,
         stems: 6,
         description: "6 roses — as pictured",
         recipe: { "ROSE-PINK": 3, "ROSE-IVORY": 3, GYP: 1 },
       },
       {
         name: "Classic",
-        price: 600,
+        price: 2000,
+        previousPrice: 600,
         stems: 10,
         description: "10 roses",
         recipe: { "ROSE-PINK": 5, "ROSE-IVORY": 5, GYP: 1 },
@@ -727,14 +754,16 @@ export const PRODUCTS: SeedProduct[] = [
     sizes: [
       {
         name: "Classic",
-        price: 800,
-        stems: 14,
+        price: 3000,
+        previousPrice: 800,
+        stems: 15,
         description: "As pictured",
         recipe: { "ROSE-RED": 4, "ROSE-PINK": 4, "ROSE-IVORY": 3, "LILY-WHT": 3, GYP: 2 },
       },
       {
         name: "Grand",
-        price: 1200,
+        price: 4300,
+        previousPrice: 1200,
         stems: 22,
         description: "Fuller, with extra lilies",
         recipe: { "ROSE-RED": 6, "ROSE-PINK": 6, "ROSE-IVORY": 5, "LILY-WHT": 5, GYP: 3 },
@@ -770,14 +799,16 @@ export const PRODUCTS: SeedProduct[] = [
     sizes: [
       {
         name: "Classic",
-        price: 750,
+        price: 2300,
+        previousPrice: 750,
         stems: 12,
         description: "As pictured",
         recipe: { "ROSE-RED": 8, "LILY-WHT": 4, GYP: 2 },
       },
       {
         name: "Grand",
-        price: 1200,
+        price: 3850,
+        previousPrice: 1200,
         stems: 20,
         description: "Larger, with more lilies",
         recipe: { "ROSE-RED": 14, "LILY-WHT": 6, GYP: 3 },
@@ -812,14 +843,16 @@ export const PRODUCTS: SeedProduct[] = [
     sizes: [
       {
         name: "Classic",
-        price: 600,
+        price: 1600,
+        previousPrice: 600,
         stems: 8,
         description: "8 roses",
         recipe: { "ROSE-YEL": 4, "ROSE-IVORY": 4, GYP: 1 },
       },
       {
         name: "Deluxe",
-        price: 800,
+        price: 2300,
+        previousPrice: 800,
         stems: 12,
         description: "12 roses",
         recipe: { "ROSE-YEL": 6, "ROSE-IVORY": 6, GYP: 2 },
@@ -853,14 +886,16 @@ export const PRODUCTS: SeedProduct[] = [
     sizes: [
       {
         name: "Petite",
-        price: 250,
+        price: 520,
+        previousPrice: 250,
         stems: 2,
         description: "2 roses — as pictured",
         recipe: { "ROSE-PINK": 1, "ROSE-IVORY": 1, GYP: 1 },
       },
       {
         name: "Classic",
-        price: 350,
+        price: 880,
+        previousPrice: 350,
         stems: 4,
         description: "4 roses",
         recipe: { "ROSE-PINK": 2, "ROSE-IVORY": 2, GYP: 1 },
@@ -894,14 +929,16 @@ export const PRODUCTS: SeedProduct[] = [
     sizes: [
       {
         name: "Classic",
-        price: 450,
+        price: 1200,
+        previousPrice: 450,
         stems: 6,
         description: "6 roses — as pictured",
         recipe: { "ROSE-RED": 2, "ROSE-IVORY": 2, "ROSE-PINK": 2, GYP: 1 },
       },
       {
         name: "Deluxe",
-        price: 750,
+        price: 2300,
+        previousPrice: 750,
         stems: 12,
         description: "12 roses",
         recipe: { "ROSE-RED": 4, "ROSE-IVORY": 4, "ROSE-PINK": 4, GYP: 2 },
@@ -935,14 +972,16 @@ export const PRODUCTS: SeedProduct[] = [
     sizes: [
       {
         name: "Classic",
-        price: 750,
+        price: 2000,
+        previousPrice: 750,
         stems: 10,
         description: "10 stems",
         recipe: { "ROSE-PINK": 6, "LILY-WHT": 4, GYP: 1 },
       },
       {
         name: "Deluxe",
-        price: 1200,
+        price: 3500,
+        previousPrice: 1200,
         stems: 18,
         description: "18 stems",
         recipe: { "ROSE-PINK": 11, "LILY-WHT": 7, GYP: 2 },
@@ -975,9 +1014,30 @@ export const PRODUCTS: SeedProduct[] = [
       },
     ],
     sizes: [
-      { name: "Petite", price: 350, stems: 5, description: "A posy of the day’s best", recipe: {} },
-      { name: "Classic", price: 550, stems: 9, description: "Our most popular size", recipe: {} },
-      { name: "Deluxe", price: 800, stems: 14, description: "Full and abundant", recipe: {} },
+      {
+        name: "Petite",
+        price: 1000,
+        previousPrice: 350,
+        stems: 5,
+        description: "A posy of the day’s best",
+        recipe: {},
+      },
+      {
+        name: "Classic",
+        price: 1800,
+        previousPrice: 550,
+        stems: 9,
+        description: "Our most popular size",
+        recipe: {},
+      },
+      {
+        name: "Deluxe",
+        price: 3000,
+        previousPrice: 800,
+        stems: 15,
+        description: "Full and abundant",
+        recipe: {},
+      },
     ],
     colours: ["mixed"],
     styles: ["surprise", "bold", "classic"],

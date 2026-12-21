@@ -1,0 +1,1 @@
+ALTER TABLE "flowers" ADD COLUMN "stem_price_tiers" jsonb DEFAULT '[]'::jsonb NOT NULL;

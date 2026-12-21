@@ -242,6 +242,7 @@ export async function placeOrder(
         template: "order_placed",
         orderId,
         phone: input.purchaser.phone,
+        email: input.purchaser.email || null,
         preview: `Order ${reference} received. A minimum payment of ${formatMoney(quote.deposit.minimumDue)} secures it.`,
       });
       return { ok: true as const, orderId, reference, token };
