@@ -109,6 +109,7 @@ export async function requestBalanceAction(_prev: ActionState, formData: FormDat
         template: "balance_reminder",
         orderId: order.id,
         phone: order.purchaser.phone,
+        email: order.purchaser.email,
         preview: `Order ${order.reference}: ${formatMoney(due)} is still to pay. Open your order tracking link and choose "Pay remaining balance".`,
       });
       await addHistory(tx, {

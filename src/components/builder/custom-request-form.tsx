@@ -15,6 +15,10 @@ interface Props {
   prefill: { name: string; phone: string; email: string } | null;
   /** A design from the bouquet builder that could not be priced automatically. */
   builder?: string | null;
+  /** Occasion name to preselect, e.g. from the Sympathy page. */
+  occasion?: string | null;
+  /** Starting text for the notes, e.g. the funeral tribute being asked about. */
+  instructions?: string | null;
 }
 
 const chip =
@@ -27,6 +31,8 @@ export function CustomRequestForm({
   minDate,
   prefill,
   builder,
+  occasion,
+  instructions,
 }: Props) {
   const [state, action, pending] = useActionState<RequestState | null, FormData>(
     submitCustomRequestAction,
@@ -43,7 +49,7 @@ export function CustomRequestForm({
           About the bouquet
         </legend>
         <Field label="Occasion" htmlFor="cr-occasion" optional>
-          <Select id="cr-occasion" name="occasion" defaultValue="">
+          <Select id="cr-occasion" name="occasion" defaultValue={occasion ?? ""}>
             <option value="">Choose…</option>
             {occasions.map((o) => (
               <option key={o.slug} value={o.name}>
@@ -155,7 +161,13 @@ export function CustomRequestForm({
           optional
           className="sm:col-span-2"
         >
-          <Textarea id="cr-notes" name="instructions" rows={4} maxLength={800} />
+          <Textarea
+            id="cr-notes"
+            name="instructions"
+            rows={4}
+            maxLength={800}
+            defaultValue={instructions ?? undefined}
+          />
         </Field>
       </fieldset>
 

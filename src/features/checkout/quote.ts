@@ -1,4 +1,5 @@
 import "server-only";
+import { stemsPrice } from "@/features/pricing/stems";
 import { eq } from "drizzle-orm";
 import { getDb, schema as s, type DbOrTx } from "@/db/client";
 import {
@@ -227,6 +228,8 @@ export async function quoteCart(raw: QuoteInput, conn?: DbOrTx, now = new Date()
       }
     } else {
       const stems: NonNullable<CustomisationSnapshot["stems"]> = [];
+      // Stems are priced per flower on the total count across its colours (e.g. 6 roses).
+      const perFlower = new Map<string, { flower: (typeof flowers)[number]; quantity: number }>();
       for (const st of line.stems) {
         const flower = flowers.find((f) => f.slug === st.flower && f.builderEnabled && f.published);
         const colour = flower?.builderVariants.find((v) => v.slug === st.colour);
@@ -244,8 +247,12 @@ export async function quoteCart(raw: QuoteInput, conn?: DbOrTx, now = new Date()
           quantity: st.quantity,
           unitPrice: flower.pricePerStem,
         });
-        unitPrice += flower.pricePerStem * st.quantity;
+        const sum = perFlower.get(flower.slug) ?? { flower, quantity: 0 };
+        sum.quantity += st.quantity;
+        perFlower.set(flower.slug, sum);
       }
+      for (const { flower, quantity } of perFlower.values())
+        unitPrice += stemsPrice(flower, quantity);
       const totalStems = stems.reduce((n, x) => n + x.quantity, 0);
       if (totalStems < 3) issues.push("A custom bouquet needs at least 3 stems.");
       if (totalStems > 40) issues.push("For more than 40 stems, please send us a custom request.");

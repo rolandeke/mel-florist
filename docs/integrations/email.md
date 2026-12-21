@@ -1,54 +1,47 @@
-# Email integration
+# Customer emails (Resend)
 
-**Status: not implemented.** The application sends no email. No email library is installed and
-`src/lib/email` is an empty placeholder.
+In live mode, customers who gave an email address receive an email for each order update the shop
+already logs: order received, payment received, confirmed, ready, on its way, completed, cancelled,
+balance reminder, quotation ready and refund update. The demo never sends email; it logs a
+"simulated" copy instead.
 
-## What exists
+## How it works
 
-- **Notification records.** `recordNotification` (`src/features/notifications/service.ts`) writes
-  a row to the `notifications` table at each point where a customer message would be due. Every
-  row has `status = "simulated"` and `channel = "whatsapp"`; the recipient is stored masked and
-  the preview is at most 240 characters without card messages or addresses. Staff can see these on
-  the order page and in notification settings.
-- **Templates that are recorded:**
+- `recordNotification` (`src/features/notifications/service.ts`) records the WhatsApp entry as before
+  and, when the purchaser gave an email, an email entry. Its status is decided inside the same
+  transaction: `simulated` (demo, or "Simulate instead of sending" on), `skipped` (Resend not set up,
+  or "Email updates" off in Settings → Notifications), otherwise `queued`.
+- After the response is sent (`after()`), `deliverQueuedEmails` (`src/features/notifications/email.ts`)
+  claims each queued email, looks up the address again (skipping customers who opted out of email),
+  and sends it with `POST https://api.resend.com/emails`. The notification id is the
+  `Idempotency-Key`, so a retry never sends twice within Resend's 24-hour window.
+- 429, 5xx and network errors stay queued and are retried on the next delivery run (up to 5 tries);
+  other errors fail at once. Errors are shown in Settings → Notifications with any email address
+  removed. The address itself is never stored on the notification, only a masked form.
+- Emails carry the reference, the one-line update and a link to `/track-order` (no secret in the
+  link). Card messages and delivery addresses are never included.
 
-  | Template           | Recorded when                 |
-  | ------------------ | ----------------------------- |
-  | `order_placed`     | An order is placed            |
-  | `payment_received` | A payment is credited         |
-  | `order_confirmed`  | Staff confirm an order        |
-  | `order_ready`      | Ready for pickup              |
-  | `out_for_delivery` | Out for delivery              |
-  | `order_completed`  | Completed                     |
-  | `order_cancelled`  | Cancelled or declined         |
-  | `balance_reminder` | Staff press "request balance" |
-  | `refund_update`    | A refund is completed         |
-  | `quotation_sent`   | Staff send a quotation        |
+Resend facts used (read 21 December 2026, resend.com/docs): bearer key; a `User-Agent` header is
+required; fields `from`, `to`, `subject`, `html`, `text`, `reply_to`; success returns `{ id }`;
+`Idempotency-Key` up to 256 characters, kept 24 hours; 10 requests a second per team; the free plan
+sends 100 emails a day and 3,000 a month; sending requires a verified domain.
 
-- **Settings switches.** `/admin/settings/notifications` stores `whatsapp`, `email`, `sms` and
-  `simulate` flags. They are saved and audited but **do not cause anything to be sent**; in demo
-  mode `simulate` is forced on.
-- **Email addresses** are optional at checkout and stored on the customer and order.
-- **Unused configuration.** `.env.example` lists `RESEND_API_KEY`, `EMAIL_FROM` and
-  `ENABLE_EMAIL_NOTIFICATIONS`. None of them is read by the application.
+## Setting it up
 
-## Consequences today
+1. **A domain.** Resend only delivers to real customers from a domain you have verified. Until the
+   shop has its own domain (e.g. melsflorist.com), email can only be tested to the Resend account's
+   own address.
+2. In Resend → Domains, add the domain (a subdomain such as `send.` is fine) and add the DNS records
+   it shows at the domain's registrar. Wait until it shows Verified.
+3. Set `RESEND_API_KEY`, `EMAIL_FROM` (e.g. `Mels' Florist <orders@melsflorist.com>`) and, if wanted,
+   `EMAIL_REPLY_TO` in Vercel → Production, and redeploy.
+4. Dashboard → Settings → Notifications: tick **Email updates**, untick **Simulate instead of
+   sending**, save. The live shop starts with email off.
+5. Test one email first: `pnpm email:test --to you@example.com` (reads `.env.local`).
 
-- A customer receives nothing after ordering. The private tracking link is shown on screen and
-  kept in a cookie on their device; if they lose it, only the shop can help.
-- No password reset or email verification is possible.
-- Messages shown to staff such as "reminder recorded" mean exactly that: recorded.
+## Not covered
 
-## What an implementation would need
-
-1. A provider account, a verified sending domain and an API key held in a server-only variable.
-2. A sender module behind `recordNotification`, so that every message is still recorded, with a
-   real status (`queued`, `sent`, `failed`, `skipped`) — the column already allows these values.
-3. Templates in British English for each event above; the tracking link must go only to the
-   purchaser.
-4. Respect for `customers.notify_email` and `marketing_opt_in`; transactional and marketing mail
-   kept separate.
-5. Failure handling that never blocks or rolls back an order or payment.
-6. Tests that prove demo mode cannot send.
-
-Until then, treat every notification in the product as simulated.
+- No retry runs on a quiet site: a queued email waits for the next notification to trigger a
+  delivery run. Each run also picks up anything still queued.
+- No unsubscribe link: these are transactional order updates, and customers can turn email off in
+  their account.

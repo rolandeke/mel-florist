@@ -4,6 +4,34 @@
  */
 import { nle } from "@/lib/money";
 
+/**
+ * Mel's rose price list from December 2026, by number of stems (whole leones). A count between
+ * two lines is priced at the next line up; see src/features/pricing/stems.ts.
+ */
+export const ROSE_PRICE_LIST: [stems: number, leones: number][] = [
+  [1, 250],
+  [2, 520],
+  [3, 600],
+  [4, 880],
+  [5, 1000],
+  [6, 1200],
+  [7, 1400],
+  [8, 1600],
+  [9, 1800],
+  [10, 2000],
+  [12, 2300],
+  [15, 3000],
+  [18, 3500],
+  [20, 3850],
+  [22, 4300],
+  [24, 4700],
+  [30, 5800],
+  [35, 6800],
+  [40, 7800],
+  [45, 8800],
+  [50, 9900],
+];
+
 export const FLOWERS = [
   {
     slug: "roses",
@@ -34,7 +62,8 @@ export const FLOWERS = [
       "Keep away from direct sun, fans and ripening fruit.",
     ],
     builderEnabled: true,
-    pricePerStem: nle(70),
+    pricePerStem: nle(250),
+    stemPriceTiers: ROSE_PRICE_LIST.map(([stems, leones]) => ({ stems, price: nle(leones) })),
     builderVariants: [
       { slug: "red", name: "Red", hex: "#8E1127", inventorySku: "ROSE-RED" },
       { slug: "ivory", name: "Ivory", hex: "#F4ECD9", inventorySku: "ROSE-IVORY" },
@@ -64,7 +93,8 @@ export const FLOWERS = [
       "Snip off faded blooms so the remaining buds open.",
     ],
     builderEnabled: true,
-    pricePerStem: nle(90),
+    pricePerStem: nle(250),
+    stemPriceTiers: [],
     builderVariants: [{ slug: "white", name: "White", hex: "#F7F5EE", inventorySku: "LILY-WHT" }],
     maxStems: 8,
   },
@@ -86,9 +116,33 @@ export const FLOWERS = [
       "To dry, hang a small bunch upside down in a cool, airy place for two weeks.",
     ],
     builderEnabled: true,
-    pricePerStem: nle(60),
+    pricePerStem: nle(200),
+    stemPriceTiers: [],
     builderVariants: [{ slug: "white", name: "White", hex: "#FFFFFF", inventorySku: "GYP" }],
     maxStems: 4,
+  },
+  {
+    slug: "chrysanthemums",
+    name: "Chrysanthemums",
+    image: "flowers/chrysanthemums",
+    summary: "Full, long-lasting blooms that add texture and volume.",
+    description:
+      "Chrysanthemums, or mums, are generous, many-petalled flowers that last well in a vase. White mums are a mainstay of our sympathy and funeral pieces, and they bring softness and body to mixed bouquets alongside roses and lilies.",
+    meanings: [
+      "Often associated with loyalty and long life",
+      "Frequently chosen in white for remembrance",
+    ],
+    suitableOccasions: ["Sympathy", "Get Well Soon", "Appreciation", "Just Because"],
+    colours: ["White"],
+    care: [
+      "Trim the stems and remove leaves below the waterline.",
+      "Change the water every two to three days.",
+    ],
+    builderEnabled: true,
+    pricePerStem: nle(200),
+    stemPriceTiers: [],
+    builderVariants: [{ slug: "white", name: "White", hex: "#FAF8F2", inventorySku: "MUM-WHT" }],
+    maxStems: 12,
   },
   {
     slug: "sunflowers",
@@ -109,6 +163,7 @@ export const FLOWERS = [
     ],
     builderEnabled: false,
     pricePerStem: 0,
+    stemPriceTiers: [],
     builderVariants: [],
     maxStems: 0,
   },
@@ -131,6 +186,7 @@ export const FLOWERS = [
     ],
     builderEnabled: false,
     pricePerStem: 0,
+    stemPriceTiers: [],
     builderVariants: [],
     maxStems: 0,
   },

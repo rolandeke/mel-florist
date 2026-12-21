@@ -38,7 +38,7 @@ test.describe("Flower finder", () => {
     await expect(question).toHaveText("Question 3 of 5");
     await answer("Romantic").click();
 
-    const limit = 450;
+    const limit = 1500;
     await expect(page.getByRole("button", { name: "Use this limit" })).toBeDisabled();
     await page.getByLabel("Or set your own limit (NLe)").fill(String(limit));
     await page.getByRole("button", { name: "Use this limit" }).click();
@@ -78,7 +78,7 @@ test.describe("Flower finder", () => {
     await answer("Friend").click();
     await answer("Thank you").click();
     await answer("Classic").click();
-    await answer("Up to NLe 400").click();
+    await answer("Up to NLe 1,000").click();
     await answer("I am flexible on the date").click();
     await expect(
       page.getByRole("heading", { name: "We think they will love these" }),

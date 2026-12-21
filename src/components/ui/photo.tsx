@@ -43,8 +43,8 @@ export function Photo({
         />
       ) : (
         <div
-          role="img"
-          aria-label={alt}
+          // A decorative photo (empty alt) stays decorative when it falls back to the placeholder.
+          {...(alt ? { role: "img", "aria-label": alt } : { "aria-hidden": true })}
           className="text-primary/70 absolute inset-0 flex flex-col items-center justify-center gap-3 bg-[radial-gradient(120%_90%_at_30%_10%,#fff8f3,transparent_60%),linear-gradient(160deg,var(--blush-soft),var(--blush))]"
         >
           <RoseMark className="h-20 w-[4.5rem]" />

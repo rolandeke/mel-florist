@@ -1,5 +1,6 @@
 "use server";
 
+import { parseStemPriceList } from "@/features/pricing/stems";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { and, eq, inArray, ne, sql } from "drizzle-orm";
@@ -794,6 +795,7 @@ const flowerSchema = z.object({
   isIllustrative: flag,
   builderEnabled: flag,
   pricePerStem: z.string().max(20),
+  stemPriceList: z.string().max(2000).default(""),
   maxStems: wholeNumber("Most stems per bouquet", 1, 200),
   published: flag,
   sortOrder: sortField,
@@ -810,6 +812,8 @@ export async function saveFlowerAction(
     const input = flowerSchema.parse(Object.fromEntries(formData));
     const slug = input.slug || slugify(input.name);
     const pricePerStem = money(input.pricePerStem || "0", "Price per stem");
+    const priceList = parseStemPriceList(input.stemPriceList);
+    if (!priceList.ok) throw new UserError(priceList.error);
 
     /* Builder colours arrive as parallel lists; a blank name removes the row. */
     const bvNames = formData.getAll("bvName").map(String);
@@ -865,6 +869,7 @@ export async function saveFlowerAction(
         builderEnabled: input.builderEnabled,
         builderVariants,
         pricePerStem,
+        stemPriceTiers: priceList.tiers,
         maxStems: input.maxStems,
         published: input.published,
         sortOrder: input.sortOrder,
@@ -887,6 +892,7 @@ export async function saveFlowerAction(
           published: input.published,
           builderEnabled: input.builderEnabled,
           pricePerStem: formatMoney(pricePerStem),
+          priceListLines: priceList.tiers.length,
         },
       });
     });

@@ -77,6 +77,12 @@ export const ADMIN_NAV: { group: string; items: AdminNavItem[] }[] = [
       { href: "/admin/flowers", label: "Flowers", icon: "tags", permission: "catalogue.manage" },
       { href: "/admin/extras", label: "Extras", icon: "tags", permission: "catalogue.manage" },
       {
+        href: "/admin/tributes",
+        label: "Funeral tributes",
+        icon: "tags",
+        permission: "catalogue.manage",
+      },
+      {
         href: "/admin/inventory",
         label: "Inventory",
         icon: "inventory",

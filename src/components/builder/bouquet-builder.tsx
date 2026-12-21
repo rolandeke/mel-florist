@@ -1,5 +1,6 @@
 "use client";
 
+import { stemsPrice } from "@/features/pricing/stems";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo, useRef, useState } from "react";
@@ -58,7 +59,16 @@ export function BouquetBuilder({ flowers, wraps, ribbons, extras, depositPercent
   const totalStems = chosen.reduce((n, c) => n + c.quantity, 0);
   const wrapOption = wraps.find((w) => w.slug === wrap);
   const hasCard = extras.some((e) => e.kind === "card" && (selected[e.slug] ?? 0) > 0);
-  const bouquetPrice = chosen.reduce((sum, c) => sum + c.flower.pricePerStem * c.quantity, 0);
+  // An estimate only: the server prices the bouquet again, with the same rule, in the bag.
+  const bouquetPrice = flowers.reduce(
+    (sum, f) =>
+      sum +
+      stemsPrice(
+        f,
+        chosen.filter((c) => c.flower.slug === f.slug).reduce((n, c) => n + c.quantity, 0),
+      ),
+    0,
+  );
   const estimate =
     bouquetPrice +
     (wrapOption?.priceDelta ?? 0) +
@@ -126,24 +136,32 @@ export function BouquetBuilder({ flowers, wraps, ribbons, extras, depositPercent
         <p className="text-muted mt-2">Add flowers to begin.</p>
       ) : (
         <ul className="mt-3 space-y-1.5 text-[0.95rem]">
-          {chosen.map((c) => (
-            <li
-              key={key(c.flower.slug, c.colour.slug)}
-              className="flex items-center justify-between gap-3"
-            >
-              <span className="flex items-center gap-2">
-                <span
-                  className="size-4 rounded-full border border-black/10"
-                  style={{ background: c.colour.hex }}
-                  aria-hidden
-                />
-                {c.quantity} × {c.colour.name} {c.flower.name.toLowerCase()}
-              </span>
-              <span className="tabular-nums">
-                {formatMoney(c.flower.pricePerStem * c.quantity)}
-              </span>
-            </li>
-          ))}
+          {flowers.map((f) => {
+            const parts = chosen.filter((c) => c.flower.slug === f.slug);
+            const count = parts.reduce((n, c) => n + c.quantity, 0);
+            if (count === 0) return null;
+            return (
+              <li key={f.slug} className="flex items-start justify-between gap-3">
+                <span>
+                  {count} {f.name.toLowerCase()}
+                  <span className="text-muted block text-sm">
+                    {parts.map((c, i) => (
+                      <span key={c.colour.slug} className="inline-flex items-center gap-1.5">
+                        {i > 0 && <span aria-hidden>·</span>}
+                        <span
+                          className="size-3 rounded-full border border-black/10"
+                          style={{ background: c.colour.hex }}
+                          aria-hidden
+                        />
+                        {c.quantity} {c.colour.name.toLowerCase()}
+                      </span>
+                    ))}
+                  </span>
+                </span>
+                <span className="tabular-nums">{formatMoney(stemsPrice(f, count))}</span>
+              </li>
+            );
+          })}
         </ul>
       )}
       <dl className="border-border mt-4 space-y-1.5 border-t pt-4 text-[0.95rem]">
@@ -234,7 +252,11 @@ export function BouquetBuilder({ flowers, wraps, ribbons, extras, depositPercent
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-baseline justify-between gap-x-3">
                       <h3 className="font-display text-wine text-2xl">{f.name}</h3>
-                      <p className="text-sm tabular-nums">{formatMoney(f.pricePerStem)} a stem</p>
+                      <p className="text-sm tabular-nums">
+                        {f.stemPriceTiers.length > 0
+                          ? `From ${formatMoney(stemsPrice(f, 1))} · priced by count`
+                          : `${formatMoney(f.pricePerStem)} a stem`}
+                      </p>
                     </div>
                     <p className="text-muted text-sm">{f.summary}</p>
                     <ul className="mt-3 space-y-2">

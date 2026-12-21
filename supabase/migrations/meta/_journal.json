@@ -15,6 +15,34 @@
       "when": 1797514250833,
       "tag": "0001_nebulous_paladin",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797864807760,
+      "tag": "0002_wakeful_husk",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1797865982544,
+      "tag": "0003_past_dust",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1797867055802,
+      "tag": "0004_ancient_blade",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1797867261877,
+      "tag": "0005_flat_mongoose",
+      "breakpoints": true
     }
   ]
 }
