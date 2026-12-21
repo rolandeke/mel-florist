@@ -12,6 +12,9 @@ import { RoseMark } from "@/components/brand/rose-mark";
 import { loadCatalogue } from "@/features/catalogue/queries";
 import { getPublishedArticles } from "@/features/content/queries";
 import { getApprovedReviews } from "@/features/reviews/service";
+import { getInstagramFeed, refreshInstagramIfStale } from "@/features/instagram/service";
+import { InstagramFeedSection } from "@/components/storefront/instagram-feed";
+import { after } from "next/server";
 import { getSettings } from "@/features/settings/service";
 import { formatMoney } from "@/lib/money";
 
@@ -25,12 +28,15 @@ const EXTRA_ICONS: Record<string, typeof Gift> = {
 };
 
 export default async function HomePage() {
-  const [catalogue, settings, reviews, articles] = await Promise.all([
+  const [catalogue, settings, reviews, articles, instagram] = await Promise.all([
     loadCatalogue(),
     getSettings(),
     getApprovedReviews(3),
     getPublishedArticles(3),
+    getInstagramFeed().catch(() => ({ username: null, posts: [] })),
   ]);
+  // Refresh the Instagram posts after the page has been sent, at most once an hour.
+  after(() => refreshInstagramIfStale());
   const signature = catalogue.products.filter((p) => p.featured).slice(0, 6);
   const extras = catalogue.extras
     .filter((e) => e.featured && e.available && e.slug !== "additional-roses")
@@ -344,6 +350,9 @@ export default async function HomePage() {
           </ul>
         </section>
       )}
+
+      {/* ── Instagram ── */}
+      <InstagramFeedSection feed={instagram} />
 
       {/* ── Journal ── */}
       {settings.appearance.showJournal && articles.length > 0 && (

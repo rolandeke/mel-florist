@@ -27,6 +27,8 @@ const schema = z.object({
   MONIME_SPACE_ID: z.string().optional(),
   MONIME_WEBHOOK_SECRET: z.string().optional(),
   ENABLE_LIVE_PAYMENTS: bool,
+  /** Long-lived Instagram token (Instagram Login, instagram_business_basic). Optional. */
+  INSTAGRAM_ACCESS_TOKEN: z.string().optional(),
 });
 
 export type AppEnv = z.infer<typeof schema> & { isDemo: boolean; isLive: boolean };

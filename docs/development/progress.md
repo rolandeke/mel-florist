@@ -28,6 +28,12 @@ customers can order but are asked to finish on WhatsApp. Verified locally agains
 Postgres in live mode; not yet run against a real Supabase project, Supabase Auth or Monime.
 Open: the stall after idle on Vercel (PR rolandeke/mel-florist#2 did not fix it).
 
+**Instagram feed (21 December 2026).** The homepage shows the shop's six latest Instagram posts once
+`INSTAGRAM_ACCESS_TOKEN` is set (setup: `docs/integrations/instagram.md`). Images are copied and
+served by the site; the token renews itself weekly. Tested with a simulated Instagram API; not yet
+run against Mel's real account. Needs migration 0002 on each hosted database. Also: the Monime
+adapter now accepts `MONIME_API_BASE_URL` with or without a trailing `/v1`.
+
 ## Phase checklist
 
 - [x] **Phase 0 — Discovery and planning**

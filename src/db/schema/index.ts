@@ -857,3 +857,34 @@ export const privateImages = pgTable("private_images", {
   bytes: bytea("bytes").notNull(),
   createdAt: createdAt(),
 });
+
+/**
+ * The shop's Instagram connection (one row, id "main"). The access token is a
+ * server-only secret: it is never selected by storefront queries.
+ */
+export const instagramAccount = pgTable("instagram_account", {
+  id: text("id").primaryKey(),
+  accessToken: text("access_token"),
+  /** sha256 of the INSTAGRAM_ACCESS_TOKEN it was seeded from, so a new env token replaces it. */
+  seedTokenHash: text("seed_token_hash"),
+  tokenRefreshedAt: timestamp("token_refreshed_at", { withTimezone: true }),
+  igUserId: text("ig_user_id"),
+  username: text("username"),
+  syncedAt: timestamp("synced_at", { withTimezone: true }),
+  lastError: text("last_error"),
+});
+
+/** Recent Instagram posts shown on the homepage, with a copy of each image served by the shop. */
+export const instagramPosts = pgTable(
+  "instagram_posts",
+  {
+    id: text("id").primaryKey(),
+    permalink: text("permalink").notNull(),
+    caption: text("caption"),
+    mediaType: text("media_type").notNull(),
+    postedAt: timestamp("posted_at", { withTimezone: true }).notNull(),
+    image: bytea("image").notNull(),
+    fetchedAt: createdAt(),
+  },
+  (t) => [index("instagram_posts_posted_idx").on(t.postedAt)],
+);

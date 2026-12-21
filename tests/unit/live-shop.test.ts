@@ -36,3 +36,16 @@ describe("going live", () => {
     expect(sameDatabase(pooler, pooler.replace("postgres.abc", "postgres.xyz"))).toBe(false);
   });
 });
+
+describe("Monime base URL", () => {
+  it("accepts the API root with or without /v1", async () => {
+    const { normaliseMonimeBaseUrl } = await import("@/lib/payments/monime");
+    for (const url of [
+      "https://api.monime.io",
+      "https://api.monime.io/",
+      "https://api.monime.io/v1",
+      " https://api.monime.io/v1/ ",
+    ])
+      expect(normaliseMonimeBaseUrl(url)).toBe("https://api.monime.io");
+  });
+});

@@ -74,13 +74,18 @@ export class MonimePaymentProvider implements PaymentProvider {
   readonly name = "monime" as const;
   constructor(private readonly config: MonimeConfig) {}
 
+  /** The API root, accepting a configured base URL with or without a trailing "/v1". */
+  private get root(): string {
+    return normaliseMonimeBaseUrl(this.config.baseUrl);
+  }
+
   private async request<T>(
     method: "GET" | "POST",
     path: string,
     body?: unknown,
     idempotencyKey?: string,
   ): Promise<T> {
-    const res = await fetch(`${this.config.baseUrl.replace(/\/$/, "")}${path}`, {
+    const res = await fetch(`${this.root}${path}`, {
       method,
       headers: {
         Authorization: `Bearer ${this.config.accessToken}`,
@@ -203,4 +208,9 @@ export class MonimePaymentProvider implements PaymentProvider {
     // Monime exposes no refund endpoint; refunds are issued in the Monime dashboard.
     return { status: "unsupported" as const };
   }
+}
+
+/** "https://api.monime.io", "https://api.monime.io/" and "https://api.monime.io/v1" all mean the same root. */
+export function normaliseMonimeBaseUrl(url: string): string {
+  return url.trim().replace(/\/+$/, "").replace(/\/v1$/, "");
 }
