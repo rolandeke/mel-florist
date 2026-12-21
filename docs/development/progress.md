@@ -28,6 +28,14 @@ customers can order but are asked to finish on WhatsApp. Verified locally agains
 Postgres in live mode; not yet run against a real Supabase project, Supabase Auth or Monime.
 Open: the stall after idle on Vercel (PR rolandeke/mel-florist#2 did not fix it).
 
+**Idle hang fix (21 December 2026).** The first visits after a quiet spell could hang for up to two
+minutes on Vercel: while an instance is paused its timers stop, the pooler drops the idle connections,
+and on waking queries are written to dead sockets with no answer. A one-connection ping (PR #2) could
+not help, because a page's other parallel queries still used dead connections. Now a hosted pool
+unused for 30 s is replaced as a whole (`src/db/fresh-pool.ts`, measured by the wall clock), and new
+connections time out after 10 s. Reproduced locally with a relay that silently drops existing
+connections and a 10-minute clock jump: old code still waiting at 20 s, new code answering in 0.1 s.
+
 **Tributes in the dashboard, customer email (21 December 2026).** Funeral tributes moved to the
 database (`tributes`, `tribute_images`, migration 0004) and are managed at Admin → Funeral tributes:
 words, show/hide, photo descriptions, removal, and photo upload (validated, re-encoded to WebP,
