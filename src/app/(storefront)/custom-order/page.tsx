@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { findTribute } from "@/features/tributes/content";
 import { eq } from "drizzle-orm";
 import { CustomRequestForm } from "@/components/builder/custom-request-form";
 import { getDb, schema as s } from "@/db/client";
@@ -17,14 +18,11 @@ export const metadata: Metadata = {
 export default async function CustomOrderPage({
   searchParams,
 }: {
-  searchParams: Promise<{ design?: string }>;
+  searchParams: Promise<{ design?: string; occasion?: string; tribute?: string }>;
 }) {
-  const [{ design }, catalogue, policy, session] = await Promise.all([
-    searchParams,
-    loadCatalogue(),
-    getActivePolicy(),
-    getSession(),
-  ]);
+  const [{ design, occasion, tribute: tributeSlug }, catalogue, policy, session] =
+    await Promise.all([searchParams, loadCatalogue(), getActivePolicy(), getSession()]);
+  const tribute = findTribute(tributeSlug);
   let prefill = null;
   if (session?.role === "customer") {
     const db = await getDb();
@@ -61,6 +59,10 @@ export default async function CustomOrderPage({
           minDate={businessDate(new Date())}
           prefill={prefill}
           builder={design && design.length < 4000 ? design : null}
+          occasion={catalogue.occasions.find((o) => o.slug === occasion)?.name ?? null}
+          instructions={
+            tribute ? `I would like a quotation for the ${tribute.name.toLowerCase()}.` : null
+          }
         />
       </div>
     </div>

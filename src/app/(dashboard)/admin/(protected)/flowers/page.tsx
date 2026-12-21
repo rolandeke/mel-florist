@@ -18,6 +18,7 @@ import {
   listInventoryOptions,
 } from "@/features/admin/catalogue-queries";
 import { requireAdminPage } from "@/lib/auth/session";
+import { formatStemPriceList } from "@/features/pricing/stems";
 import { formatMoney } from "@/lib/money";
 
 export const metadata: Metadata = { title: "Flowers" };
@@ -155,6 +156,20 @@ function FlowerFields({
             />
           </Field>
         </div>
+        <Field
+          label="Price by number of stems (optional)"
+          htmlFor={`${uid}-tiers`}
+          hint="One line each, such as “6 = 1200”. When filled in, it replaces the price per stem: a count between two lines is charged at the next line up."
+          className="md:max-w-lg"
+        >
+          <Textarea
+            id={`${uid}-tiers`}
+            name="stemPriceList"
+            rows={6}
+            maxLength={2000}
+            defaultValue={formatStemPriceList(flower?.stemPriceTiers ?? [])}
+          />
+        </Field>
         <div>
           <p className="text-sm font-medium">Colours offered</p>
           <p className="text-muted text-sm">
@@ -239,7 +254,12 @@ export default async function AdminFlowersPage() {
                   badges={
                     <>
                       {f.builderEnabled && (
-                        <Badge tone="info">Builder · {formatMoney(f.pricePerStem)} a stem</Badge>
+                        <Badge tone="info">
+                          Builder ·{" "}
+                          {f.stemPriceTiers.length > 0
+                            ? "priced by count"
+                            : `${formatMoney(f.pricePerStem)} a stem`}
+                        </Badge>
                       )}
                       {f.isIllustrative && <Badge tone="neutral">Illustrative image</Badge>}
                       <Badge tone={f.published ? "success" : "neutral"}>

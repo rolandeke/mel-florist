@@ -164,6 +164,11 @@ export const flowers = pgTable("flowers", {
     .notNull()
     .default([]),
   pricePerStem: integer("price_per_stem").notNull().default(0),
+  /** Optional price list by stem count ([{ stems, price }]); overrides the per-stem price. */
+  stemPriceTiers: jsonb("stem_price_tiers")
+    .$type<{ stems: number; price: number }[]>()
+    .notNull()
+    .default([]),
   maxStems: integer("max_stems").notNull().default(24),
   published: boolean("published").notNull().default(true),
   sortOrder: integer("sort_order").notNull().default(0),

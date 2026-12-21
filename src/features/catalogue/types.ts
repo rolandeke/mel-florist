@@ -99,6 +99,7 @@ export interface FlowerView {
   builderEnabled: boolean;
   builderVariants: { slug: string; name: string; hex: string; available: boolean }[];
   pricePerStem: Money;
+  stemPriceTiers: { stems: number; price: Money }[];
   maxStems: number;
 }
 

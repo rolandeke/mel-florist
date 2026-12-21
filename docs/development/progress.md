@@ -28,6 +28,17 @@ customers can order but are asked to finish on WhatsApp. Verified locally agains
 Postgres in live mode; not yet run against a real Supabase project, Supabase Auth or Monime.
 Open: the stall after idle on Vercel (PR rolandeke/mel-florist#2 did not fix it).
 
+**December price list (21 December 2026).** Mel's price list "from December" is in: bouquet sizes are
+priced by stem count (6 stems NLe 1,200 … 50 stems NLe 9,900; sizes of 14 and 16 stems became 15 and
+18 to match a line). In the builder, roses are priced on the total rose count from the same list (a
+count between lines takes the next line up), lilies NLe 250, chrysanthemums (new) NLe 200 and baby's
+breath NLe 200 a stem. The list is editable at Admin → Flowers ("Price by number of stems"). Seeded
+past orders keep their earlier prices; integration tests seed at the specification's example prices
+(§20.3) via `seedAtSpecificationPrices`, and `december-prices.test.ts` checks the real list. The
+Sympathy page shows a "Funeral tributes" feature (white casket spray, Mel's two photos, price on
+request → quotation form prefilled). Needs migration 0003 on each hosted database, and a reseed for
+the demo to pick up the new prices.
+
 **Instagram feed (21 December 2026).** The homepage shows the shop's six latest Instagram posts once
 `INSTAGRAM_ACCESS_TOKEN` is set (setup: `docs/integrations/instagram.md`). Images are copied and
 served by the site; the token renews itself weekly. Tested with a simulated Instagram API; not yet
