@@ -31,6 +31,7 @@ import {
   ZONES,
 } from "./catalogue";
 import { ARTICLES, FLOWERS } from "./content";
+import { TRIBUTES } from "./tributes";
 import { img } from "./images";
 import { CUSTOMERS, DEMO_ACCOUNTS, DEMO_PASSWORD, ILLUSTRATIVE_REVIEWS } from "./people";
 
@@ -582,6 +583,15 @@ const ymd = (d: Date) => d.toISOString().slice(0, 10);
  */
 async function seedCatalogue(tx: Tx, today: Date, productStatus: "published" | "draft") {
   /* ── Catalogue ── */
+  for (const [i, tribute] of TRIBUTES.entries()) {
+    const { images, ...fields } = tribute;
+    await tx.insert(s.tributes).values({ id: `tribute_${tribute.slug}`, ...fields, sortOrder: i });
+    await tx
+      .insert(s.tributeImages)
+      .values(
+        images.map((im, n) => ({ tributeId: `tribute_${tribute.slug}`, ...im, sortOrder: n })),
+      );
+  }
   await tx.insert(s.categories).values(
     CATEGORIES.map((c, i) => ({
       id: `cat_${c.slug}`,

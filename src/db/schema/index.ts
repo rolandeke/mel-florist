@@ -836,12 +836,22 @@ export const notifications = pgTable(
     /** Masked recipient (e.g. +232 •• ••• 89). */
     recipientMasked: text("recipient_masked").notNull(),
     status: text("status")
-      .$type<"simulated" | "queued" | "sent" | "failed" | "skipped">()
+      .$type<"simulated" | "queued" | "sending" | "sent" | "failed" | "skipped">()
       .notNull(),
     preview: text("preview").notNull().default(""),
+    /** For a message about a custom request (quotation) rather than an order. */
+    customRequestId: text("custom_request_id"),
+    /** Email delivery: tries so far, the last error (no personal data), when sent, the provider's id. */
+    attempts: integer("attempts").notNull().default(0),
+    lastError: text("last_error"),
+    sentAt: timestamp("sent_at", { withTimezone: true }),
+    providerMessageId: text("provider_message_id"),
     createdAt: createdAt(),
   },
-  (t) => [index("notifications_order_idx").on(t.orderId)],
+  (t) => [
+    index("notifications_order_idx").on(t.orderId),
+    index("notifications_status_idx").on(t.channel, t.status),
+  ],
 );
 
 /* ───────────────────────── Private uploads ───────────────────────── */
@@ -892,4 +902,41 @@ export const instagramPosts = pgTable(
     fetchedAt: createdAt(),
   },
   (t) => [index("instagram_posts_posted_idx").on(t.postedAt)],
+);
+
+/* ───────────────────────── Funeral tributes ───────────────────────── */
+
+/** Made-to-order funeral pieces shown on the Sympathy page. Priced by quotation, never sold from the bag. */
+export const tributes = pgTable("tributes", {
+  id: id(),
+  slug: text("slug").notNull().unique(),
+  name: text("name").notNull(),
+  description: text("description").notNull().default(""),
+  /** One line naming the flowers used, e.g. "White roses, lilies and fern." */
+  flowers: text("flowers").notNull().default(""),
+  published: boolean("published").notNull().default(true),
+  sortOrder: integer("sort_order").notNull().default(0),
+  createdAt: createdAt(),
+  updatedAt: updatedAt(),
+});
+
+/**
+ * A tribute's photographs: either a prepared file under public/images (`url`) or a photograph
+ * uploaded in the dashboard, re-encoded to WebP and kept here (`image`), served from
+ * /tributes/photo/<id>. The shop's own work, so never illustrative.
+ */
+export const tributeImages = pgTable(
+  "tribute_images",
+  {
+    id: id(),
+    tributeId: text("tribute_id")
+      .notNull()
+      .references(() => tributes.id, { onDelete: "cascade" }),
+    url: text("url"),
+    image: bytea("image"),
+    alt: text("alt").notNull(),
+    sortOrder: integer("sort_order").notNull().default(0),
+    createdAt: createdAt(),
+  },
+  (t) => [index("tribute_images_tribute_idx").on(t.tributeId, t.sortOrder)],
 );

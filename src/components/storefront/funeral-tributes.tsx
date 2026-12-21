@@ -1,14 +1,14 @@
 import Image from "next/image";
 import Link from "next/link";
 import { buttonClasses } from "@/components/ui/button";
-import type { Tribute } from "@/features/tributes/content";
+import type { TributeView } from "@/features/tributes/service";
 
 /** Made-to-order funeral pieces, priced by quotation. Shown on the Sympathy occasion page. */
 export function FuneralTributes({
   tributes,
   whatsappHref,
 }: {
-  tributes: Tribute[];
+  tributes: TributeView[];
   whatsappHref: string;
 }) {
   if (tributes.length === 0) return null;
@@ -30,7 +30,7 @@ export function FuneralTributes({
           <div className="grid grid-cols-2 gap-3">
             {t.images.map((im) => (
               <div
-                key={im.url}
+                key={im.id}
                 className="border-border relative aspect-[4/5] overflow-hidden rounded-sm border"
               >
                 <Image

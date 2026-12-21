@@ -83,10 +83,10 @@ export const STYLES = [
 
 /** Budget ranges in whole NLe. Editable here until the owner asks for a settings screen. */
 export const BUDGETS = [
-  { value: "under-400", label: "Up to NLe 400", max: 400 },
-  { value: "400-600", label: "NLe 400 – 600", max: 600 },
-  { value: "600-900", label: "NLe 600 – 900", max: 900 },
-  { value: "900-plus", label: "NLe 900 and above", max: null },
+  { value: "under-1000", label: "Up to NLe 1,000", max: 1000 },
+  { value: "1000-2000", label: "NLe 1,000 – 2,000", max: 2000 },
+  { value: "2000-3500", label: "NLe 2,000 – 3,500", max: 3500 },
+  { value: "3500-plus", label: "NLe 3,500 and above", max: null },
 ] as const;
 
 export interface FinderAnswers {

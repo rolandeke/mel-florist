@@ -56,6 +56,15 @@ Live mode requires the Monime variables to start, but online payment stays close
 | `NODE_ENV`                    | session and order cookies | `secure` cookies in production                                    |
 | `VERCEL_ENV`                  | demo guards               | Demo reset is refused when it equals `production`                 |
 
+## Email and Instagram (optional, server-only)
+
+| Variable                 | Purpose                                                                                  |
+| ------------------------ | ---------------------------------------------------------------------------------------- |
+| `RESEND_API_KEY`         | Resend key. With `EMAIL_FROM`, live mode emails customers (`docs/integrations/email.md`) |
+| `EMAIL_FROM`             | Sender on a domain verified in Resend, e.g. `Mels' Florist <orders@example.com>`         |
+| `EMAIL_REPLY_TO`         | Optional address for customers' replies                                                  |
+| `INSTAGRAM_ACCESS_TOKEN` | Long-lived Instagram token for the homepage feed (`docs/integrations/instagram.md`)      |
+
 ## Test tooling only
 
 | Variable           | Purpose                                               |
@@ -72,8 +81,8 @@ Playwright starts its own server with demo settings and a separate database fold
 
 These came with the initial scaffold. Setting them has no effect today.
 
-`NEXT_PUBLIC_APP_NAME`, `NEXT_PUBLIC_DEFAULT_CURRENCY`, `NEXT_PUBLIC_TIMEZONE`, `RESEND_API_KEY`,
-`EMAIL_FROM`, `ENABLE_EMAIL_NOTIFICATIONS`, `ENABLE_WHATSAPP_NOTIFICATIONS`,
+`NEXT_PUBLIC_APP_NAME`, `NEXT_PUBLIC_DEFAULT_CURRENCY`, `NEXT_PUBLIC_TIMEZONE`,
+`ENABLE_EMAIL_NOTIFICATIONS`, `ENABLE_WHATSAPP_NOTIFICATIONS`,
 `ENABLE_AI_ASSISTANT`, `ENABLE_SMS_NOTIFICATIONS`.
 
 The currency (`SLE`) and timezone (`Africa/Freetown`) are fixed in code.

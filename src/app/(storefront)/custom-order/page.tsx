@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { findTribute } from "@/features/tributes/content";
+import { findPublishedTribute } from "@/features/tributes/service";
 import { eq } from "drizzle-orm";
 import { CustomRequestForm } from "@/components/builder/custom-request-form";
 import { getDb, schema as s } from "@/db/client";
@@ -22,7 +22,7 @@ export default async function CustomOrderPage({
 }) {
   const [{ design, occasion, tribute: tributeSlug }, catalogue, policy, session] =
     await Promise.all([searchParams, loadCatalogue(), getActivePolicy(), getSession()]);
-  const tribute = findTribute(tributeSlug);
+  const tribute = await findPublishedTribute(tributeSlug);
   let prefill = null;
   if (session?.role === "customer") {
     const db = await getDb();

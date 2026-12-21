@@ -1,16 +1,5 @@
-/**
- * Funeral and memorial pieces made to order. They have no fixed price: each is quoted from the
- * custom-order form, then the usual minimum payment secures it. Photographs are the owner's own.
- */
-export interface Tribute {
-  slug: string;
-  name: string;
-  description: string;
-  flowers: string;
-  images: { url: string; alt: string }[];
-}
-
-export const TRIBUTES: Tribute[] = [
+/** The owner's first funeral tribute, with her two photographs (December 2026). Editable at Admin → Tributes. */
+export const TRIBUTES = [
   {
     slug: "white-casket-spray",
     name: "White casket spray",
@@ -29,7 +18,3 @@ export const TRIBUTES: Tribute[] = [
     ],
   },
 ];
-
-export function findTribute(slug: string | undefined): Tribute | undefined {
-  return slug ? TRIBUTES.find((t) => t.slug === slug) : undefined;
-}

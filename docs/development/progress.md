@@ -28,6 +28,15 @@ customers can order but are asked to finish on WhatsApp. Verified locally agains
 Postgres in live mode; not yet run against a real Supabase project, Supabase Auth or Monime.
 Open: the stall after idle on Vercel (PR rolandeke/mel-florist#2 did not fix it).
 
+**Tributes in the dashboard, customer email (21 December 2026).** Funeral tributes moved to the
+database (`tributes`, `tribute_images`, migration 0004) and are managed at Admin → Funeral tributes:
+words, show/hide, photo descriptions, removal, and photo upload (validated, re-encoded to WebP,
+served from `/tributes/photo/<id>`). Customer emails go out through Resend in live mode
+(`docs/integrations/email.md`, migration 0005): queued in the notification's transaction, sent after
+the response with an idempotency key, retried on 429/5xx. Gated on `RESEND_API_KEY` + `EMAIL_FROM`
+and the Settings → Notifications switches; the live shop starts with email off. A verified sending
+domain is needed before real customers can receive mail. Tested with a simulated Resend API.
+
 **December price list (21 December 2026).** Mel's price list "from December" is in: bouquet sizes are
 priced by stem count (6 stems NLe 1,200 … 50 stems NLe 9,900; sizes of 14 and 16 stems became 15 and
 18 to match a line). In the builder, roses are priced on the total rose count from the same list (a

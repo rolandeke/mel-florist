@@ -138,7 +138,9 @@ export async function sendQuotation(input: {
       .where(eq(s.customRequests.id, request.id));
     await recordNotification(tx, {
       template: "quotation_sent",
+      customRequestId: request.id,
       phone: request.purchaser.phone,
+      email: request.purchaser.email,
       preview: `Your quotation for request ${request.reference} is ready: ${formatMoney(total)}.`,
     });
     await audit(tx, {

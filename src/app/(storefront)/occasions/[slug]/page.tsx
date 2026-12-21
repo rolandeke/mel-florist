@@ -7,7 +7,7 @@ import { FuneralTributes } from "@/components/storefront/funeral-tributes";
 import { parseFilters } from "@/features/catalogue/filter";
 import { loadCatalogue } from "@/features/catalogue/queries";
 import { getSettings } from "@/features/settings/service";
-import { TRIBUTES } from "@/features/tributes/content";
+import { listPublishedTributes } from "@/features/tributes/service";
 
 type Props = {
   params: Promise<{ slug: string }>;
@@ -32,6 +32,7 @@ export default async function OccasionPage({ params, searchParams }: Props) {
     loadCatalogue(),
     getSettings(),
   ]);
+  const tributes = slug === "sympathy" ? await listPublishedTributes() : [];
   const occasion = catalogue.occasions.find((o) => o.slug === slug);
   if (!occasion) notFound();
   const filters = { ...parseFilters(query), occasions: [slug] };
@@ -49,10 +50,10 @@ export default async function OccasionPage({ params, searchParams }: Props) {
         </h1>
         <p className="text-muted mt-3 max-w-xl text-lg">{occasion.description}</p>
       </header>
-      {slug === "sympathy" && (
+      {tributes.length > 0 && (
         <div className="lg:pl-[calc(250px+3rem)]">
           <FuneralTributes
-            tributes={TRIBUTES}
+            tributes={tributes}
             whatsappHref={whatsappLink(
               settings.business.whatsapp,
               "Hello Mels’ Florist, I would like to ask about a funeral tribute.",
